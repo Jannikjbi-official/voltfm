@@ -186,6 +186,7 @@ export const mainNav: NavItem[] = [
   { href: "/events", label: "Events", hint: "Livestreams, Specials und Community-Termine" },
   { href: "/moderatoren", label: "Team", hint: "Die Stimmen hinter VoltFM" },
   { href: "/partner", label: "Partner", hint: "Streamer und Projekte, mit denen wir zusammenarbeiten" },
+  { href: site.portalUrl, label: "Mitmachen", hint: "Bewerben und Sendungen vorschlagen im VoltFM-Portal", external: true },
   { href: site.discordUrl, label: "Discord", hint: "Ankündigungen, Feedback, Tickets", external: true },
 ];
 
@@ -250,7 +251,8 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "Mitmachen",
     items: [
       { href: "/community", label: "Community" },
-      { href: "/mitmachen", label: "Mitmachen" },
+      { href: site.portalUrl, label: "Mitmachen", external: true },
+      { href: "/mitmachen", label: "Ideen & Vorschläge" },
       { href: "/moderatoren", label: "Team" },
       { href: "/partner", label: "Partner" },
       { href: "/partner-werden", label: "Partner werden" },

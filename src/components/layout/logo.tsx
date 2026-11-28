@@ -92,8 +92,13 @@ function SantaHat({ compact }: { compact: boolean }) {
  * Die Wortmarke als Link zur Startseite. Sie ist dekorativ — den Namen
  * traegt das aria-label des Links. Bis Silvester mit Weihnachtsmuetze.
  */
+/** Ob die Muetze gerade dran ist. Eigene Funktion, damit der Render rein bleibt. */
+function santaHatActive(): boolean {
+  return Date.now() < SANTA_HAT_UNTIL;
+}
+
 export function Logo({ compact = false }: { compact?: boolean }) {
-  const xmas = Date.now() < SANTA_HAT_UNTIL;
+  const xmas = santaHatActive();
   return (
     <Link
       href="/"

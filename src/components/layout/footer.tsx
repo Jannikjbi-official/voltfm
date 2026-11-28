@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { footerNav, site } from "@/lib/site";
-import { Icon, DiscordIcon, InstagramIcon } from "@/lib/icons";
+import { Icon, DiscordIcon, InstagramIcon, ExternalLinkIcon } from "@/lib/icons";
 import { LogoWordmark } from "./logo";
 
 /** Wer die Seite gebaut hat — unten als kleine Abzeichen. */
@@ -68,12 +68,25 @@ export function Footer() {
               <ul className="mt-3 flex flex-col gap-1.5">
                 {column.items.map((item) => (
                   <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className="text-[0.95rem] font-medium whitespace-nowrap text-foreground underline-offset-4 hover:underline"
-                    >
-                      {item.label}
-                    </Link>
+                    {item.external ? (
+                      <a
+                        href={item.href}
+                        target="_blank"
+                        rel="noreferrer noopener"
+                        className="inline-flex items-center gap-1.5 text-[0.95rem] font-medium whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+                      >
+                        {item.label}
+                        <Icon icon={ExternalLinkIcon} className="text-[0.65em] opacity-60" />
+                        <span className="sr-only"> (öffnet einen neuen Tab)</span>
+                      </a>
+                    ) : (
+                      <Link
+                        href={item.href}
+                        className="text-[0.95rem] font-medium whitespace-nowrap text-foreground underline-offset-4 hover:underline"
+                      >
+                        {item.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

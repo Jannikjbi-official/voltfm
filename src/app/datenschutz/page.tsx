@@ -16,6 +16,7 @@ const SECTIONS = [
   { id: "cookies-und-lokale-speicherung", label: "Cookies und lokale Speicherung" },
   { id: "konto-und-anmeldung", label: "Konto und Anmeldung" },
   { id: "kontaktformular", label: "Kontaktformular" },
+  { id: "mitmach-widget", label: "Mitmach-Widget (VoltFM-Portal)" },
   { id: "vorschlaege-und-playlist-ideen", label: "Highlights aus dem Discord" },
   { id: "bilder-und-uploads-uploadthing", label: "Bilder und Uploads (UploadThing)" },
   { id: "eingesetzte-dienste-auf-einen-blick", label: "Eingesetzte Dienste auf einen Blick" },
@@ -319,6 +320,19 @@ export default function DatenschutzPage() {
                 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b bzw. f DSGVO. Die Nachrichten
                 werden gelöscht, sobald die Anfrage abschließend bearbeitet ist und
                 keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+              </p>
+
+              <h2 id="mitmach-widget">Mitmach-Widget (VoltFM-Portal)</h2>
+              <p>
+                Auf der Startseite, unter &bdquo;Team&ldquo; und unter &bdquo;Programm&ldquo;
+                zeigen wir offene Stellen und den Weg zu einer eigenen Sendung aus
+                unserem Mitmach-Portal ({new URL(site.portalUrl).host}). Das Portal
+                ist ein eigenes Angebot von {site.name}, kein fremder Anbieter. Dein
+                Browser lädt dafür ein Skript und öffentliche Daten von dieser
+                Adresse; dabei sieht unser Portal-Server deine IP-Adresse und
+                Browserkennung, wie bei jedem Seitenaufruf. Das Widget setzt keine
+                Cookies und speichert nichts in deinem Browser. Rechtsgrundlage ist
+                Art. 6 Abs. 1 lit. f DSGVO.
               </p>
 
               <h2 id="vorschlaege-und-playlist-ideen">Highlights aus dem Discord</h2>

@@ -16,6 +16,7 @@ import {
 import { listHosts, listShows } from "@/services/content";
 import { formatTime } from "@/lib/format";
 import { features, site } from "@/lib/site";
+import { MitmachenWidget } from "@/components/common/mitmachen-widget";
 import { Icon, DiscordIcon, BoltIcon } from "@/lib/icons";
 
 export const metadata: Metadata = {
@@ -101,6 +102,14 @@ function SchedulePaused() {
             </div>
           </div>
         </div>
+      </section>
+
+      {/* Eigene Sendung vorschlagen: das Mitmach-Widget des Portals. */}
+      <section className="shell pt-12 sm:pt-16" aria-labelledby="sendung-idee">
+        <h2 id="sendung-idee" className="font-display text-[1.9rem] text-balance text-foreground sm:text-4xl">
+          Du hast eine Idee für eine eigene Sendung?
+        </h2>
+        <MitmachenWidget layout="compact" sendung className="mt-5" />
       </section>
     </>
   );

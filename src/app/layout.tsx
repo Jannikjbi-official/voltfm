@@ -17,6 +17,7 @@ import { getAccountAvatar } from "@/services/content/account";
 import { getStreamUrl } from "@/services/radio/stream";
 import { announceDueArticles } from "@/services/discord/news";
 import { buildMainNav, site } from "@/lib/site";
+import { MitmachenScript } from "@/components/common/mitmachen-script";
 
 /* Vier Schriften, alle von next/font beim Build abgelegt und von der eigenen
    Domain ausgeliefert — der Browser fragt Google nicht.
@@ -118,6 +119,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </RadioPlayerProvider>
           </Providers>
         </ThemeProvider>
+        {/* Mitmach-Widget des Portals: fuellt [data-voltfm-mitmachen] auf allen Seiten. */}
+        <MitmachenScript />
       </body>
     </html>
   );

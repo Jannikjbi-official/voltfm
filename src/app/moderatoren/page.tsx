@@ -7,6 +7,7 @@ import { Icon, DiscordIcon } from "@/lib/icons";
 import { PageHeader } from "@/components/common/page-header";
 import { listHosts, listShows } from "@/services/content";
 import { site } from "@/lib/site";
+import { MitmachenWidget } from "@/components/common/mitmachen-widget";
 
 export const metadata: Metadata = {
   title: "Moderatoren",
@@ -59,9 +60,17 @@ export default async function ModeratorenPage() {
         )}
       </section>
 
-      {/* --- Mitmachen -----------------------------------------------------
+      {/* --- Mitmachen: Widget des Portals -------------------------------- */}
+      <section className="shell pt-12 sm:pt-16" aria-labelledby="mitmachen-widget">
+        <h2 id="mitmachen-widget" className="mb-6 border-b border-border pb-5 font-display text-[2.1rem] text-foreground sm:text-5xl">
+          Mitmachen
+        </h2>
+        <MitmachenWidget />
+      </section>
+
+      {/* --- Lieber erst fragen: Discord -------------------------------------
           Ein Modul: das Discord-Symbol als gelbe Taste, daneben die Einladung. */}
-      <section className="shell pt-12 sm:pt-16">
+      <section className="shell pt-2">
         <div className="surface-card flex flex-col gap-8 rounded-[var(--radius)] p-6 sm:p-10 md:flex-row md:items-center md:justify-between">
           <div className="flex max-w-2xl flex-col gap-5 sm:flex-row sm:items-start sm:gap-6">
             <span aria-hidden="true" className="key grid size-14 shrink-0 place-items-center rounded-[var(--radius)] bg-volt text-2xl text-graphite">
