@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { cn } from "@heroui/react";
-import { features, site } from "@/lib/site";
+import { site } from "@/lib/site";
 import { useRadioPlayer } from "./player-provider";
 import { LevelMeter, PlayButton, PlayerStatusLine, VolumeControl } from "./player-controls";
 import { CoverArt } from "./cover-art";
@@ -51,10 +51,9 @@ export function StickyPlayer() {
             </p>
           </div>
           {show && (
-            /* Zeigt auf den Sendeplan, solange es einen gibt — sonst auf den
-               Player, wo die laufende Playlist ohnehin steht. */
+            /* Zeigt auf /programm — dort steht der Sendeplan bzw. warum er pausiert. */
             <Link
-              href={features.schedule ? "/programm" : "/radio"}
+              href="/programm"
               className="hidden shrink-0 flex-col items-end border-l border-white/10 pl-3 text-right md:flex"
             >
               <span className="font-meta text-display-muted">playlist</span>

@@ -37,7 +37,7 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
       <div className="shell flex h-[var(--header-height)] items-center gap-4 lg:gap-6">
         <Logo />
 
-        <nav aria-label="Hauptnavigation" className="hidden lg:block">
+        <nav aria-label="Hauptnavigation" className="hidden xl:block">
           {/* Die Tastenreihe sitzt in einer Mulde. */}
           <ul className="well flex items-center gap-1 rounded-[var(--radius)] p-1">
             {nav.map((item) => (
@@ -57,7 +57,7 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
 
           <ThemeToggle />
 
-          <div className="ml-1.5 hidden lg:block">
+          <div className="ml-1.5 hidden xl:block">
             <AccountMenu account={account} />
           </div>
 
@@ -65,7 +65,7 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
             variant="ghost"
             size="sm"
             isIconOnly
-            className="lg:hidden"
+            className="xl:hidden"
             aria-label="Menü öffnen"
             aria-expanded={mobileOpen}
             onPress={() => setMobileOpen(true)}

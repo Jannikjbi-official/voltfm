@@ -182,6 +182,7 @@ export type NavItem = {
  */
 export const mainNav: NavItem[] = [
   { href: "/radio", label: "Hören", hint: "Livestream, was gerade läuft und was lief" },
+  { href: "/programm", label: "Programm", hint: "Sendeplan, und was gerade läuft" },
   { href: "/news", label: "News", hint: "Aktuelles aus Musik, Radio und Community" },
   { href: "/events", label: "Events", hint: "Livestreams, Specials und Community-Termine" },
   { href: "/moderatoren", label: "Team", hint: "Die Stimmen hinter VoltFM" },
@@ -209,7 +210,6 @@ export const secondaryNav: NavItem[] = [
  */
 export const sitePages: NavItem[] = [
   ...mainNav.filter((item) => !item.external),
-  { href: "/programm", label: "Programm", hint: "Sendeplan für heute und die ganze Woche", feature: "schedule" },
   /* Nur rund um die Sendung — siehe buildPageIndex(). */
   { href: "/radioaid", label: "RadioAid", hint: "24 Stunden Charity-Radio", seasonal: true },
   { href: "/charts", label: "Charts", hint: "Die meistgespielten Songs und Künstler" },
@@ -230,7 +230,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "Radio",
     items: [
       { href: "/radio", label: "Livestream" },
-      ...(features.schedule ? [{ href: "/programm", label: "Sendeplan" }] : []),
+      { href: "/programm", label: "Programm" },
       { href: "/charts", label: "Charts" },
       { href: "/gespielt", label: "Was lief wann" },
       { href: "/wunsch", label: "Song wünschen" },
