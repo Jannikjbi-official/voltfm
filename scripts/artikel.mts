@@ -446,3 +446,54 @@ Als Nächstes kommen im Portal das Einreichen von Musik, Wünsche und Grüße f�
 
 Mitmachen kannst du ab 16.`,
 };
+
+export const UMBAU_NOVEMBER_2026_ARTICLE: SeedArticle = {
+  slug: "charts-archiv-und-mehr",
+  title: "Neu auf VoltFM: Charts, Archiv und mehr",
+  excerpt:
+    "Welche Songs am häufigsten laufen, was gestern Abend lief, ein Discord-Bot für deinen Server und ein Overlay für Streams. Das ist seit dem Umzug dazugekommen.",
+  categorySlug: "in-eigener-sache",
+  tags: ["Website", "In eigener Sache", "Update"],
+  coverImage: "/titelbilder/charts-archiv-und-mehr.png",
+  coverAlt:
+    "Ein schwarzes Display in hellem Gehäuse, darauf: Charts, Archiv und mehr. Darunter Tasten für Charts, Gespielt, Bot und Overlay",
+  authorName: "jannikjbi",
+  featured: true,
+  source: `Nach dem [Umzug auf den eigenen Server](/news/es-geht-voran-webseite) haben wir weitergebaut. Das neue Aussehen ist jetzt auf jeder Seite angekommen, und dazu gibt es einiges, das vorher nicht da war.
+
+## Charts
+
+In den [Charts](/charts) siehst du, welche Songs und Interpreten bei uns am häufigsten laufen: diese Woche, diesen Monat und insgesamt. Gezählt wird ab jetzt. laut.fm verrät uns immer nur die letzten zehn Titel, deshalb schreiben wir selbst mit, und die Listen werden mit jedem Tag aussagekräftiger.
+
+## Was lief wann
+
+Aus derselben Liste entsteht [Gespielt](/gespielt): das Archiv aller Songs, nach Tag und Stunde. Du hast gestern Abend etwas gehört und weißt nicht mehr, was es war? Dort steht es.
+
+## VoltFM im Discord-Sprachkanal
+
+Unser Bot „VoltFM Radio“ ist jetzt für alle da: Hol ihn auf deinen Discord-Server, und er spielt den Livestream im Sprachkanal. Wie das geht, steht auf der [Bot-Seite](/bot).
+
+## Für Streamer
+
+Du streamst und willst VoltFM zeigen? Unter [Overlay](/overlay) gibt es ein fertiges Paket für OBS und Streamlabs: eine kleine Karte für die Ecke, die alle paar Minuten auftaucht. Herunterladen, als Browserquelle einfügen, fertig.
+
+## Im Fokus
+
+In [Im Fokus](/spotlight) erscheinen kurze Porträts von Leuten aus dem Team und aus der Hörerschaft. Wer steckt hinter VoltFM, und wer hört eigentlich zu?
+
+## Wünsche und Bewerbungen
+
+Songwünsche und Bewerbungen laufen jetzt komplett über unser Portal auf [portal.voltfm.xyz](${APPLY_URL}). Dort meldest du dich mit Discord an und siehst jederzeit, was aus deinem Wunsch oder deiner Bewerbung geworden ist. Auf der Startseite, beim Team und im Programm zeigt dir ein kleiner Kasten, welche Rollen wir gerade suchen.
+
+## Und sonst
+
+- Du hast selbst ein Projekt, das zu uns passt? Unter [Partner werden](/partner-werden) steht, wie du Partner wirst.
+- Das [Programm](/programm) ist wieder überall verlinkt, im Menü, unten auf der Seite und im Player.
+- [So geht's](/so-gehts) erklärt, wie du VoltFM hörst, woher die Titelangaben kommen und wo Wünsche und Bewerbungen landen.
+- Unter [Was ist neu](/neu) steht, was sich an der Seite zuletzt geändert hat.
+- Hell oder dunkel: Oben rechts schaltest du um, die Seite merkt sich das.
+
+## Sag uns, was du denkst
+
+Wenn dir etwas fehlt oder etwas nicht funktioniert, schreib es uns im [Discord](${DISCORD_URL}).`,
+};

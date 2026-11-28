@@ -14,6 +14,17 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-11-28",
+    title: "Discord-Bot und Mitmachen",
+    items: [
+      "Unser Discord-Bot „VoltFM Radio“ ist öffentlich: Er spielt den Livestream im Sprachkanal deines Servers. Alles dazu auf der Bot-Seite, mit eigenen Nutzungsbedingungen und Datenschutzhinweisen.",
+      "Auf der Startseite, beim Team und im Programm zeigt ein Kasten aus dem VoltFM-Portal, welche Rollen gerade gesucht werden.",
+      "„Mitmachen“ steht im Menü und im Footer und führt direkt ins Portal.",
+      "Das Programm ist wieder überall verlinkt: im Menü, im Footer und im Player.",
+      "Der Beitrag „Neu auf VoltFM: Charts, Archiv und mehr“ fasst die Neuerungen der letzten Tage zusammen.",
+    ],
+  },
+  {
     date: "2026-11-27",
     title: "Charts, Archiv und neue Seiten",
     items: [
@@ -22,8 +33,11 @@ export const changelog: ChangelogEntry[] = [
       "„Im Fokus“ stellt Leute aus Team und Community vor.",
       "Vergangene Events können einen Rückblick bekommen.",
       "Songwünsche, Bewerbungen und jetzt auch Ideen laufen über das VoltFM-Portal.",
-      "Der Player spielt direkt hier auf der Seite, und der Footer ist aufgeräumt.",
+      "Der Player spielt direkt hier auf der Seite.",
       "Neu: Overlay für Streamer, Medienkit auf der Presseseite, „Partner werden“ und „So geht's“.",
+      "Partner werden: Die Anfrage läuft jetzt über das Portal statt über ein Discord-Ticket.",
+      "Der Footer ist nach Themen in vier Spalten sortiert, Rechtliches steht neben dem Copyright.",
+      "Auf der Kontaktseite steht, dass unsere Antwort im Spam-Ordner landen kann und wie du das änderst.",
     ],
   },
   {

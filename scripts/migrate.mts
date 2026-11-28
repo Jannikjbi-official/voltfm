@@ -30,6 +30,7 @@ import {
   RADIOAID_2026_ARTICLE,
   UPDATE_OKTOBER_2026_ARTICLE,
   BEWERBUNGSPORTAL_ARTICLE,
+  UMBAU_NOVEMBER_2026_ARTICLE,
 } from "./artikel.mjs";
 
 // Eine bereits gesetzte Umgebungsvariable gewinnt gegen die Dateien (Vercel).
@@ -1070,6 +1071,36 @@ const MIGRATIONS: Migration[] = [
       await spotlights.createIndex({ slug: 1 }, { unique: true });
       await spotlights.createIndex({ active: 1, monat: -1, createdAt: -1 });
       return "Indexe für spotlights angelegt";
+    },
+  },
+  {
+    name: "029-beitrag-charts-archiv-und-mehr",
+    /* Das Titelbild liegt in public/titelbilder und kommt erst mit dem
+       Production-Deploy auf voltfm.xyz. */
+    productionOnly: true,
+    run: async (db, now) => {
+      const { source, ...rest } = UMBAU_NOVEMBER_2026_ARTICLE;
+      const content = renderRichText(source);
+      const result = await db.collection("articles").updateOne(
+        { slug: rest.slug },
+        {
+          $setOnInsert: {
+            ...rest,
+            content,
+            contentSource: source,
+            status: "published" as const,
+            publishedAt: now,
+            readingTime: readingTime(content),
+            coverAlt: rest.coverAlt ?? "",
+            seoTitle: rest.title,
+            seoDescription: rest.excerpt,
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+        { upsert: true },
+      );
+      return result.upsertedCount ? `angelegt: /news/${rest.slug}` : "war schon da";
     },
   },
 ];
