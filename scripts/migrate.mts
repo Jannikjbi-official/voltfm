@@ -1103,6 +1103,14 @@ const MIGRATIONS: Migration[] = [
       return result.upsertedCount ? `angelegt: /news/${rest.slug}` : "war schon da";
     },
   },
+  {
+    /* Admin → Zugangsdaten: Liste nach Sichtbarkeit und Name. */
+    name: "030-index-credentials",
+    run: async (db) => {
+      await db.collection("credentials").createIndex({ level: 1, title: 1 });
+      return "Index für credentials angelegt";
+    },
+  },
 ];
 
 /* --- Der Lauf ------------------------------------------------------------- */

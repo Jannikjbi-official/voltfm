@@ -63,6 +63,9 @@ import {
   faRobot,
   faVideo,
   faCircleQuestion,
+  faKey,
+  faEye,
+  faEyeSlash,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { faDiscord, faInstagram } from "@fortawesome/free-brands-svg-icons";
@@ -157,3 +160,6 @@ export const ChartIcon = faChartSimple;
 export const BotIcon = faRobot;
 export const StreamIcon = faVideo;
 export const HelpIcon = faCircleQuestion;
+export const KeyIcon = faKey;
+export const EyeIcon = faEye;
+export const EyeOffIcon = faEyeSlash;

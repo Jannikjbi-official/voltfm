@@ -15,6 +15,7 @@ import {
   IdeaIcon,
   PartnerIcon,
   SpotlightIcon,
+  KeyIcon,
   type IconDefinition,
 } from "@/lib/icons";
 
@@ -74,6 +75,7 @@ export function adminNav(scheduleOn: boolean): AdminNavGroup[] {
       label: "Verwaltung",
       items: [
         { href: "/admin/partner", label: "Partner", icon: PartnerIcon, needs: { resource: "partner", actions: ["update"] } },
+        { href: "/admin/zugangsdaten", label: "Zugangsdaten", icon: KeyIcon, needs: { resource: "vault", actions: ["read"] } },
         { href: "/admin/users", label: "Benutzer", icon: UserIcon, needs: { resource: "user", actions: ["list"] } },
         { href: "/admin/settings", label: "Einstellungen", icon: SettingsIcon, needs: { resource: "settings", actions: ["update"] } },
       ],

@@ -332,3 +332,29 @@ export interface Play {
   /** Wann VoltFM den Eintrag angelegt hat. */
   recordedAt: Date;
 }
+
+/** Sichtbarkeit eines Zugangs: ab welcher Rolle er zu sehen ist. */
+export type VaultLevel = "editor" | "admin" | "owner";
+
+/**
+ * Ein gespeicherter Zugang (Admin → Zugangsdaten). Passwort und Notiz liegen
+ * nur verschluesselt in der Datenbank (AES-256-GCM, Schluessel in
+ * VOLTFM_VAULT_KEY), siehe src/lib/vault.ts.
+ */
+export interface Credential {
+  _id?: ObjectId;
+  title: string;
+  username?: string;
+  url?: string;
+  /** Verschluesselt: "v1:<iv>:<tag>:<daten>", jeweils base64url. */
+  secret: string;
+  notes?: string;
+  level: VaultLevel;
+  createdBy: string;
+  createdAt: Date;
+  updatedBy: string;
+  updatedAt: Date;
+  /** Wer das Passwort zuletzt angezeigt hat — Name, nicht Kennung. */
+  lastViewedBy?: string;
+  lastViewedAt?: Date;
+}

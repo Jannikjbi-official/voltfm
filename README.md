@@ -74,6 +74,7 @@ Alle Variablen stehen in `.env.example`. `.env.local` ist gitignored und wird
 | `LAUTFM_RADIOADMIN_TOKEN`      | nein    | Meilensteine — **Admin-Schlüssel**, nur geheim   |
 | `LAUTFM_RADIOADMIN_ORIGIN`     | nein    | Origin des Tokens, Standard `https://www.voltfm.xyz` |
 | `CRON_SECRET`                  | nein    | Schützt `/api/cron/meilensteine`                 |
+| `VOLTFM_VAULT_KEY`             | nein    | Schlüssel für Admin → Zugangsdaten (32 Byte, `openssl rand -base64 32`) |
 | `DISCORD_SUGGESTIONS_CHANNEL_ID` | nein  | Kanal für Vorschläge, Standard `1574526503998455870` (liest und schreibt mit `DISCORD_BOT_TOKEN`) |
 | `DISCORD_PLAYLIST_IDEAS_CHANNEL_ID` | nein | Kanal für Playlist-Ideen, Standard `1574526506087219291` |
 | `DISCORD_API_BASE`             | nein    | Nur lokal: Test-Server statt Discord (auf dem Server ignoriert) |

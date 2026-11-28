@@ -238,7 +238,8 @@ export function EntityManager({
                   </Td>
                 )}
                 <Td className="text-right whitespace-nowrap">
-                  <div className="inline-flex gap-1">
+                  <div className="inline-flex items-center gap-1">
+                    {row.actions}
                     <Button
                       size="sm"
                       variant="ghost"
@@ -420,6 +421,21 @@ function FormField({ field, row }: { field: FieldDef; row: EntityRow | null }) {
         rows={field.rows ?? 12}
         defaultValue={typeof source === "string" && source ? source : value}
         placeholder={field.placeholder}
+      />
+    );
+  }
+
+  if (field.type === "password") {
+    // Nie vorbelegt: Der gespeicherte Wert verlaesst den Server nur auf Abruf.
+    return (
+      <TextField
+        name={field.name}
+        label={field.label}
+        description={field.hint}
+        type="password"
+        autoComplete="new-password"
+        required={field.required && !row}
+        placeholder={row ? "Leer lassen = unverändert" : field.placeholder}
       />
     );
   }

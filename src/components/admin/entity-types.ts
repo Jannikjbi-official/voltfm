@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 /**
  * Shared shapes for the generic admin CRUD screens.
  *
@@ -29,7 +31,9 @@ export type FieldType =
   /** Farbwahl aus einer Palette oder per Hex-Code. */
   | "hue"
   /** Mehrere Bilder mit Beschreibung; Wert als JSON `[{ url, alt }]`, `max` = Anzahl. */
-  | "gallery";
+  | "gallery"
+  /** Verdecktes Feld, wird beim Bearbeiten nie vorbelegt. */
+  | "password";
 
 export interface FieldDef {
   name: string;
@@ -59,6 +63,8 @@ export interface EntityRow {
   tone?: "default" | "accent" | "success" | "warning" | "danger";
   /** Kleines Vorschaubild vor dem Titel (Profil-, Sendungs-, Eventbild). */
   image?: string | null;
+  /** Zusaetzliche Knoepfe vor Bearbeiten und Loeschen (z. B. "Anzeigen"). */
+  actions?: ReactNode;
   /** Raw values used to populate the form when editing. */
   values: Record<string, string | number | boolean | null | undefined>;
 }

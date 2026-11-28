@@ -4,6 +4,7 @@ import type {
   Article,
   Category,
   ContactMessage,
+  Credential,
   Host,
   IdeaApproval,
   MediaAsset,
@@ -42,6 +43,8 @@ export const ideaApprovals = (): Collection<IdeaApproval> =>
 export const spotlights = (): Collection<Spotlight> => getDb().collection<Spotlight>("spotlights");
 /** Was gelaufen ist — fuer Charts und Archiv (src/services/plays). */
 export const plays = (): Collection<Play> => getDb().collection<Play>("plays");
+/** Zugangsdaten fuer das Team (Admin → Zugangsdaten), verschluesselt. */
+export const credentials = (): Collection<Credential> => getDb().collection<Credential>("credentials");
 
 /**
  * Index creation is idempotent, so this is safe to run from the seed script or
@@ -78,5 +81,6 @@ export async function ensureIndexes(): Promise<void> {
     spotlights().createIndex({ active: 1, monat: -1, createdAt: -1 }),
     plays().createIndex({ startedAt: 1, title: 1, artist: 1 }, { unique: true }),
     plays().createIndex({ startedAt: -1 }),
+    credentials().createIndex({ level: 1, title: 1 }),
   ]);
 }
