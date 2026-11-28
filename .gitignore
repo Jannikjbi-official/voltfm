@@ -45,3 +45,6 @@ next-env.d.ts
 .mongo-data*
 # heroui-agents-md
 .heroui-docs/
+
+# Aenderungs-ZIPs fuer den Server (scripts/aenderungs-zip.sh)
+voltfm-aenderungen-*.zip
