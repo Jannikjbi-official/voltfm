@@ -59,8 +59,10 @@ function PartnerCard({ partner }: { partner: PartnerDTO }) {
   return (
     <article className="group surface-card hover-lift relative flex h-full flex-col gap-2 rounded-[var(--radius)] p-2">
       <div className="well relative grid aspect-[16/10] place-items-center overflow-hidden rounded-[3px]">
-        {/* Gibt es ein Banner, liegt es im Fenster hinter dem Logo. */}
-        {partner.banner && (
+        {/* Mit Banner zeigt das Fenster nur das Banner – es hat sein eigenes Motiv,
+            ein Logo mittendrauf wuerde es verdecken. Das Logo sitzt dann klein
+            neben dem Namen. Ohne Banner steht das Logo gross im Fenster. */}
+        {partner.banner ? (
           <Image
             src={partner.banner}
             alt=""
@@ -68,12 +70,16 @@ function PartnerCard({ partner }: { partner: PartnerDTO }) {
             sizes="(max-width: 640px) 100vw, 33vw"
             className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
+        ) : (
+          <PartnerLogo partner={partner} size={112} className="relative size-28" />
         )}
-        <PartnerLogo partner={partner} size={112} className="relative size-28" />
       </div>
 
       <div className="flex flex-1 flex-col gap-2 px-3 pt-3 pb-3">
-        <h2 className="font-display text-[1.9rem] break-words text-foreground">
+        <h2 className="flex items-center gap-3 font-display text-[1.9rem] break-words text-foreground">
+          {partner.banner && (
+            <PartnerLogo partner={partner} size={44} className="size-11 shrink-0 text-xl" />
+          )}
           <Link
             href={`/partner/${partner.slug}`}
             className="transition-colors after:absolute after:inset-0 group-hover:text-accent-text"
