@@ -59,6 +59,10 @@ import {
   faStar,
   faChevronLeft,
   faHandshake,
+  faChartSimple,
+  faRobot,
+  faVideo,
+  faCircleQuestion,
 } from "@fortawesome/free-solid-svg-icons";
 
 import { faDiscord, faInstagram } from "@fortawesome/free-brands-svg-icons";
@@ -149,3 +153,7 @@ export const MoreIcon = faEllipsis;
 export const IdeaIcon = faLightbulb;
 export const SpotlightIcon = faStar;
 export const ChevronLeftIcon = faChevronLeft;
+export const ChartIcon = faChartSimple;
+export const BotIcon = faRobot;
+export const StreamIcon = faVideo;
+export const HelpIcon = faCircleQuestion;

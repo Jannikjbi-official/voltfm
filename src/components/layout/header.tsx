@@ -2,12 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Button, Drawer, cn } from "@heroui/react";
 import { ButtonLink } from "@/components/common/button-link";
-import { secondaryNav, type NavItem } from "@/lib/site";
+import { moreNav, secondaryNav, type NavItem } from "@/lib/site";
 import type { AccountAvatar } from "@/services/content/account";
-import { Icon, MenuIcon, SearchIcon, ExternalLinkIcon } from "@/lib/icons";
+import {
+  Icon,
+  MenuIcon,
+  SearchIcon,
+  ExternalLinkIcon,
+  ChevronDownIcon,
+  ChartIcon,
+  ClockIcon,
+  PartnerIcon,
+  SpotlightIcon,
+  BotIcon,
+  StreamIcon,
+  HelpIcon,
+  DiscordIcon,
+  type IconDefinition,
+} from "@/lib/icons";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
 import { AccountMenu } from "./account-menu";
@@ -21,6 +36,9 @@ import { AccountMenu } from "./account-menu";
  * (`buildMainNav` filtert zeitweise Eintraege). Wuerde dieser Client-Baustein
  * selbst filtern, saehen Server und Browser unterschiedliche Eintraege und das
  * Hydrieren schluege fehl.
+ *
+ * Seltener gebrauchte Seiten stehen unter "Mehr" (`moreNav`): ein Klappmenue
+ * mit Symbol und kurzer Beschreibung je Eintrag.
  *
  * Am Handy oeffnet der Menue-Knopf einen HeroUI-Drawer von rechts.
  */
@@ -45,6 +63,9 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
                 <NavLink item={item} active={isActive(item)} variant="bar" />
               </li>
             ))}
+            <li>
+              <MoreMenu isActive={isActive} />
+            </li>
           </ul>
         </nav>
 
@@ -99,9 +120,20 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
                 </ul>
               </nav>
 
-              {/* Die zweite Reihe steht auch im Footer. Am Handy ist der aber
+              <nav aria-label="Mehr">
+                <h2 className="font-meta text-muted">mehr</h2>
+                <ul className="mt-2 grid grid-cols-1 gap-1 min-[420px]:grid-cols-2">
+                  {moreNav.map((item) => (
+                    <li key={item.href}>
+                      <MoreLink item={item} active={isActive(item)} onNavigate={() => setMobileOpen(false)} />
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              {/* Die Infoseiten stehen auch im Footer. Am Handy ist der aber
                   sehr weit weg, deshalb hier noch einmal, kleiner. */}
-              <nav aria-label="Weitere Seiten">
+              <nav aria-label="Infoseiten">
                 <ul className="flex flex-wrap gap-x-5 gap-y-2">
                   {secondaryNav.map((item) => (
                     <li key={item.href}>
@@ -219,6 +251,153 @@ function NavLink({
     >
       {number}
       {item.label}
+    </Link>
+  );
+}
+
+/** Symbol je Eintrag in "Mehr". Ohne Eintrag hier: Fragezeichen. */
+const MORE_ICONS: Record<string, IconDefinition> = {
+  "/charts": ChartIcon,
+  "/gespielt": ClockIcon,
+  "/partner": PartnerIcon,
+  "/spotlight": SpotlightIcon,
+  "/bot": BotIcon,
+  "/overlay": StreamIcon,
+};
+
+function moreIcon(item: NavItem): IconDefinition {
+  if (item.external) return DiscordIcon;
+  return MORE_ICONS[item.href] ?? HelpIcon;
+}
+
+/**
+ * "Mehr" in der Tastenreihe: ein Knopf, der eine Platte mit zwei Spalten
+ * aufklappt. Bewusst ein einfaches Aufklapp-Muster (Knopf + Bereich) statt
+ * eines Menues mit Pfeiltasten — es sind normale Links, und die soll man
+ * mit Tab erreichen. Schliesst mit Escape, Klick daneben und beim Navigieren.
+ */
+function MoreMenu({ isActive }: { isActive: (item: NavItem) => boolean }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const panelId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const anyActive = moreNav.some(isActive);
+
+  // Beim Seitenwechsel zu — nicht synchron im Effekt setzen.
+  useEffect(() => {
+    const timer = setTimeout(() => setOpen(false), 0);
+    return () => clearTimeout(timer);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div
+      ref={rootRef}
+      className="relative"
+      onBlur={(event) => {
+        // Mit Tab hinaus: zuklappen.
+        if (!rootRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((value) => !value)}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-[calc(var(--radius)-2px)] px-3 py-1.5 font-wide text-[0.92rem] font-semibold transition-colors",
+          anyActive
+            ? "key bg-volt text-graphite"
+            : open
+              ? "bg-surface text-foreground"
+              : "text-muted hover:bg-surface hover:text-foreground",
+        )}
+      >
+        Mehr
+        <Icon
+          icon={ChevronDownIcon}
+          className={cn("text-[0.65em] transition-transform motion-reduce:transition-none", open && "rotate-180")}
+        />
+      </button>
+
+      <div
+        id={panelId}
+        hidden={!open}
+        className="surface-card absolute top-[calc(100%+0.75rem)] right-0 w-[36rem] rounded-[var(--radius)] p-2 shadow-[var(--overlay-shadow)]"
+      >
+        <ul className="grid grid-cols-2 gap-1">
+          {moreNav.map((item) => (
+            <li key={item.href}>
+              <MoreLink item={item} active={isActive(item)} onNavigate={() => setOpen(false)} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Ein Eintrag aus "Mehr": Symbol in der Mulde, Name, eine Zeile Beschreibung. */
+function MoreLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate?: () => void }) {
+  const className = cn(
+    "group flex items-start gap-3 rounded-[var(--radius)] p-3 transition-colors",
+    active ? "bg-volt text-graphite" : "hover:bg-surface-secondary",
+  );
+  const body = (
+    <>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "grid size-10 shrink-0 place-items-center rounded-[var(--radius)] text-[1rem]",
+          active ? "bg-graphite text-volt" : "well text-foreground group-hover:text-accent-text",
+        )}
+      >
+        <Icon icon={moreIcon(item)} />
+      </span>
+      <span className="min-w-0">
+        <span className="flex items-center gap-1.5 font-wide text-[0.95rem] font-semibold">
+          {item.label}
+          {item.external && <Icon icon={ExternalLinkIcon} className="text-[0.65em] opacity-60" />}
+        </span>
+        {item.hint && (
+          <span className={cn("mt-0.5 block text-sm leading-snug", active ? "text-graphite/75" : "text-muted")}>
+            {item.hint}
+          </span>
+        )}
+      </span>
+    </>
+  );
+
+  if (item.external) {
+    return (
+      <a href={item.href} target="_blank" rel="noreferrer noopener" className={className} onClick={onNavigate}>
+        {body}
+        <span className="sr-only"> (öffnet einen neuen Tab)</span>
+      </a>
+    );
+  }
+  return (
+    <Link href={item.href} className={className} aria-current={active ? "page" : undefined} onClick={onNavigate}>
+      {body}
     </Link>
   );
 }

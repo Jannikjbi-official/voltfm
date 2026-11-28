@@ -173,57 +173,60 @@ export type NavItem = {
 };
 
 /**
- * Die Kopfzeile: fuenf Punkte, mehr nicht.
+ * Die Kopfzeile: die sechs Bereiche, die am meisten gebraucht werden.
  *
- * Alles andere steht im Footer und im Handy-Menue unter `secondaryNav`. Fuenf
- * passen auch auf einem Laptop in eine Zeile, deshalb gibt es kein Menue
- * "Mehr" mehr. RadioAid steht bewusst nicht hier: Der Banner auf der
+ * Alles Weitere steht unter "Mehr" (`moreNav`) als Klappmenue mit Symbol und
+ * kurzer Beschreibung. RadioAid steht bewusst nicht hier: Der Banner auf der
  * Startseite und der Footer reichen fuer eine Aktion, die einmal im Jahr laeuft.
  */
 export const mainNav: NavItem[] = [
-  { href: "/radio", label: "Hören", hint: "Livestream, was gerade läuft und was lief" },
-  { href: "/programm", label: "Programm", hint: "Sendeplan, und was gerade läuft" },
-  { href: "/news", label: "News", hint: "Aktuelles aus Musik, Radio und Community" },
-  { href: "/events", label: "Events", hint: "Livestreams, Specials und Community-Termine" },
-  { href: "/moderatoren", label: "Team", hint: "Die Stimmen hinter VoltFM" },
-  { href: "/partner", label: "Partner", hint: "Streamer und Projekte, mit denen wir zusammenarbeiten" },
-  { href: site.portalUrl, label: "Mitmachen", hint: "Bewerben und Sendungen vorschlagen im VoltFM-Portal", external: true },
-  { href: site.discordUrl, label: "Discord", hint: "Ankündigungen, Feedback, Tickets", external: true },
+  { href: "/radio", label: "Hören", hint: "Livestream und was gerade läuft" },
+  { href: "/programm", label: "Programm", hint: "Wann was läuft" },
+  { href: "/news", label: "News", hint: "Neuigkeiten von VoltFM" },
+  { href: "/events", label: "Events", hint: "Specials und Community-Termine" },
+  { href: "/moderatoren", label: "Team", hint: "Wer hinter VoltFM steckt" },
+  { href: site.portalUrl, label: "Mitmachen", hint: "Bewerben im VoltFM-Portal", external: true },
 ];
 
-/** Die zweite Reihe: im Footer und klein unter der Hauptnavigation am Handy. */
+/** Das Klappmenue "Mehr" in der Kopfzeile, am Handy als eigene Gruppe. */
+export const moreNav: NavItem[] = [
+  { href: "/charts", label: "Charts", hint: "Was bei uns am häufigsten läuft" },
+  { href: "/gespielt", label: "Was lief wann", hint: "Jeder Song mit Tag und Uhrzeit" },
+  { href: "/partner", label: "Partner", hint: "Projekte, mit denen wir arbeiten" },
+  { href: "/spotlight", label: "Im Fokus", hint: "Leute aus Team und Community" },
+  { href: "/bot", label: "Discord-Bot", hint: "VoltFM in deinem Sprachkanal" },
+  { href: "/overlay", label: "Stream-Overlay", hint: "VoltFM-Karte für OBS" },
+  { href: "/so-gehts", label: "So geht's", hint: "Hören, wünschen, mitmachen" },
+  { href: site.discordUrl, label: "Discord", hint: "Ankündigungen und Support", external: true },
+];
+
+/** Infoseiten: klein unten im Handy-Menue, dazu im Footer. */
 export const secondaryNav: NavItem[] = [
   { href: "/ueber-uns", label: "Über uns", hint: "Geschichte, Team und Mission" },
   { href: "/community", label: "Community", hint: "Discord, Social Media und Mitmachen" },
-  { href: "/mitmachen", label: "Mitmachen", hint: "Moderieren, schreiben oder einfach dabei sein" },
-  { href: "/faq", label: "Häufige Fragen", hint: "Antworten auf das, was am meisten gefragt wird" },
+  { href: "/faq", label: "FAQ", hint: "Antworten auf häufige Fragen" },
   { href: "/presse", label: "Presse", hint: "Kurzprofil, Zahlen und Logo" },
-  { href: "/kontakt", label: "Kontakt", hint: "Ticket im Discord oder E-Mail" },
-  { href: "/so-gehts", label: "So geht's", hint: "Hören, Wünsche, Discord — kurz erklärt" },
-  { href: "/partner-werden", label: "Partner werden", hint: "Wie eine Partnerschaft mit VoltFM läuft" },
-  { href: "/neu", label: "Neu auf der Seite", hint: "Was sich an voltfm.xyz geändert hat" },
+  { href: "/kontakt", label: "Kontakt", hint: "Discord-Ticket oder E-Mail" },
+  { href: "/partner-werden", label: "Partner werden", hint: "Wie eine Partnerschaft läuft" },
+  { href: "/neu", label: "Was ist neu", hint: "Was sich an der Seite geändert hat" },
 ];
 
 /**
  * Jede Seite, die man ueber die Suche oder die 404-Seite finden soll — also
- * die beiden Leisten oben zusammen, ohne den Weg nach draussen.
+ * die Leisten oben zusammen, ohne den Weg nach draussen.
  */
 export const sitePages: NavItem[] = [
   ...mainNav.filter((item) => !item.external),
   /* Nur rund um die Sendung — siehe buildPageIndex(). */
   { href: "/radioaid", label: "RadioAid", hint: "24 Stunden Charity-Radio", seasonal: true },
-  { href: "/charts", label: "Charts", hint: "Die meistgespielten Songs und Künstler" },
-  { href: "/gespielt", label: "Was lief wann", hint: "Archiv: welcher Song wann lief" },
+  ...moreNav.filter((item) => !item.external),
   { href: "/wunsch", label: "Song wünschen", hint: "Wünsche laufen über das VoltFM-Portal" },
-  { href: "/spotlight", label: "Im Fokus", hint: "Leute aus Team und Community" },
-  { href: "/overlay", label: "Overlay für Streamer", hint: "VoltFM-Karte für OBS zum Herunterladen" },
-  { href: "/bot", label: "Discord-Bot", hint: "VoltFM Radio für deinen Discord-Server" },
+  { href: "/mitmachen", label: "So machst du mit", hint: "Moderieren, schreiben oder einfach dabei sein" },
   ...secondaryNav,
 ];
 
 /**
- * Der Footer in vier gleich langen Spalten nach Thema. Die Seiten sind dieselben
- * wie in `secondaryNav` und `sitePages`, nur fuer den Footer sortiert.
+ * Der Footer in vier Spalten nach Thema. Jede Seite steht genau einmal darin.
  */
 export const footerNav: { title: string; items: NavItem[] }[] = [
   {
@@ -234,7 +237,6 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { href: "/charts", label: "Charts" },
       { href: "/gespielt", label: "Was lief wann" },
       { href: "/wunsch", label: "Song wünschen" },
-      { href: "/so-gehts", label: "So geht's" },
     ],
   },
   {
@@ -243,6 +245,8 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
       { href: "/news", label: "News" },
       { href: "/events", label: "Events" },
       { href: "/spotlight", label: "Im Fokus" },
+      { href: "/moderatoren", label: "Team" },
+      { href: "/partner", label: "Partner" },
       ...(process.env.DISCORD_HIGHLIGHTS_CHANNEL_ID ? [{ href: "/highlights", label: "Highlights" }] : []),
       { href: "/radioaid", label: "RadioAid" },
     ],
@@ -250,11 +254,8 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
   {
     title: "Mitmachen",
     items: [
+      { href: site.portalUrl, label: "Bewerben", external: true },
       { href: "/community", label: "Community" },
-      { href: site.portalUrl, label: "Mitmachen", external: true },
-      { href: "/mitmachen", label: "Ideen & Vorschläge" },
-      { href: "/moderatoren", label: "Team" },
-      { href: "/partner", label: "Partner" },
       { href: "/partner-werden", label: "Partner werden" },
       { href: "/overlay", label: "Stream-Overlay" },
       { href: "/bot", label: "Discord-Bot" },
@@ -264,11 +265,11 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "VoltFM",
     items: [
       { href: "/ueber-uns", label: "Über uns" },
+      { href: "/so-gehts", label: "So geht's" },
       { href: "/faq", label: "FAQ" },
       { href: "/presse", label: "Presse" },
       { href: "/kontakt", label: "Kontakt" },
       { href: "/neu", label: "Was ist neu" },
-      { href: "/suche", label: "Suche" },
     ],
   },
 ];
