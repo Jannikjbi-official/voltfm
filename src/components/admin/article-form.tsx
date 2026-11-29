@@ -52,13 +52,25 @@ function SettingsCard({ title, id, children }: { title: string; id: string; chil
  * und bereinigt es gegen eine feste Liste erlaubter Tags. Der Editor darf
  * deshalb grosszuegig sein, ohne dass die Ausgabe zur XSS-Flaeche wird.
  */
+/** Was eine Vorlage in einen neuen Artikel vorausfuellt. */
+export interface ArticlePrefill {
+  title: string;
+  excerpt: string;
+  content: string;
+  categorySlug?: string;
+  tags: string[];
+}
+
 export function ArticleForm({
   article,
+  prefill,
   categories,
   authorName,
   deleteSlot,
 }: {
   article?: ArticleDTO;
+  /** Nur beim Anlegen: Felder aus einer Vorlage (Admin → News → Vorlagen). */
+  prefill?: ArticlePrefill;
   categories: CategoryDTO[];
   authorName: string;
   /** Der Loeschen-Knopf (mit eigener Rueckfrage), nur beim Bearbeiten. */
@@ -198,7 +210,7 @@ export function ArticleForm({
               required
               minLength={4}
               maxLength={160}
-              defaultValue={article?.title}
+              defaultValue={article?.title ?? prefill?.title}
               placeholder="Worum geht es?"
               className="input h-auto w-full py-3 font-wide text-xl font-bold sm:text-2xl"
             />
@@ -211,7 +223,7 @@ export function ArticleForm({
             minLength={20}
             maxLength={400}
             rows={3}
-            defaultValue={article?.excerpt}
+            defaultValue={article?.excerpt ?? prefill?.excerpt}
             description="Zwei, drei Sätze für die Übersicht und die Vorschau beim Teilen."
           />
 
@@ -223,7 +235,7 @@ export function ArticleForm({
             label="Text"
             required
             rows={22}
-            defaultValue={article?.contentSource ?? article?.content}
+            defaultValue={article?.contentSource ?? article?.content ?? prefill?.content}
             placeholder="Schreib deinen Beitrag …"
             controls={editor}
             onPreviewChange={onPreviewChange}
@@ -236,7 +248,10 @@ export function ArticleForm({
               name="categorySlug"
               label="Kategorie"
               required
-              defaultValue={article?.categorySlug ?? categories[0]?.slug}
+              defaultValue={
+                article?.categorySlug ??
+                (categories.some((c) => c.slug === prefill?.categorySlug) ? prefill?.categorySlug : categories[0]?.slug)
+              }
               options={categories.map((category) => ({ value: category.slug, label: category.name }))}
             />
 
@@ -294,7 +309,7 @@ export function ArticleForm({
             <TextField
               name="tags"
               label="Schlagwörter"
-              defaultValue={article?.tags.join(", ")}
+              defaultValue={(article?.tags ?? prefill?.tags)?.join(", ")}
               placeholder="Radio, Community"
               description="Komma-getrennt."
             />

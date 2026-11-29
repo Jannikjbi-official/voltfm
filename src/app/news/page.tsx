@@ -10,6 +10,7 @@ import { ButtonLink } from "@/components/common/button-link";
 import { ArticleCover } from "@/components/news/article-cover";
 import { AuthorAvatar } from "@/components/news/author-avatar";
 import { formatDate, formatReadingTime } from "@/lib/format";
+import { Icon, RssIcon } from "@/lib/icons";
 import {
   listArticles,
   listCategories,
@@ -22,7 +23,10 @@ export const metadata: Metadata = {
   title: "News",
   description:
     "Aktuelles von VoltFM: Programmänderungen, Musik, Community und Blicke hinter die Kulissen.",
-  alternates: { canonical: "/news" },
+  alternates: {
+    canonical: "/news",
+    types: { "application/rss+xml": [{ url: "/news/feed.xml", title: "VoltFM News" }] },
+  },
 };
 
 export const revalidate = 300;
@@ -80,16 +84,27 @@ export default async function NewsPage({
           { href: "/news", label: "News" },
         ]}
         aside={
-          total > 0 ? (
-            /* Die Zahl als kleines Display am Gehaeuse. */
-            <div className="display-panel display-dots flex min-w-[9rem] flex-col gap-2 rounded-[var(--radius)] px-4 py-3">
-              <span className="font-meta text-display-muted">
-                {total === 1 ? "Beitrag" : "Beiträge"}
-                {activeCategory ? ` in ${activeCategory.name}` : ""}
-              </span>
-              <span className="font-dot text-4xl leading-none text-volt">{total}</span>
-            </div>
-          ) : undefined
+          <>
+            {total > 0 && (
+              /* Die Zahl als kleines Display am Gehaeuse. */
+              <div className="display-panel display-dots flex min-w-[9rem] flex-col gap-2 rounded-[var(--radius)] px-4 py-3">
+                <span className="font-meta text-display-muted">
+                  {total === 1 ? "Beitrag" : "Beiträge"}
+                  {activeCategory ? ` in ${activeCategory.name}` : ""}
+                </span>
+                <span className="font-dot text-4xl leading-none text-volt">{total}</span>
+              </div>
+            )}
+            {/* Ein echter Link: Feedreader und Browser-Erweiterungen erkennen ihn. */}
+            <a
+              href="/news/feed.xml"
+              type="application/rss+xml"
+              className="key inline-flex items-center gap-2 rounded-[var(--radius)] bg-surface px-3.5 py-2 text-sm font-semibold text-foreground ring-1 ring-border transition-colors hover:bg-volt hover:text-graphite"
+            >
+              <Icon icon={RssIcon} />
+              RSS-Feed
+            </a>
+          </>
         }
       />
 

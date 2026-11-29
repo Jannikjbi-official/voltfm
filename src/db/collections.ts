@@ -2,8 +2,10 @@ import type { Collection } from "mongodb";
 import { getDb } from "./client";
 import type {
   Article,
+  ArticleTemplate,
   Category,
   ContactMessage,
+  Greeting,
   Credential,
   Host,
   IdeaApproval,
@@ -25,6 +27,8 @@ import type {
  */
 
 export const articles = (): Collection<Article> => getDb().collection<Article>("articles");
+export const articleTemplates = (): Collection<ArticleTemplate> =>
+  getDb().collection<ArticleTemplate>("articleTemplates");
 export const categories = (): Collection<Category> => getDb().collection<Category>("categories");
 export const hosts = (): Collection<Host> => getDb().collection<Host>("hosts");
 export const shows = (): Collection<Show> => getDb().collection<Show>("shows");
@@ -44,6 +48,8 @@ export const spotlights = (): Collection<Spotlight> => getDb().collection<Spotli
 /** Was gelaufen ist — fuer Charts und Archiv (src/services/plays). */
 export const plays = (): Collection<Play> => getDb().collection<Play>("plays");
 /** Zugangsdaten fuer das Team (Admin → Zugangsdaten), verschluesselt. */
+/** Hoerer-Gruesse (/gruesse), oeffentlich erst nach Freigabe. */
+export const greetings = (): Collection<Greeting> => getDb().collection<Greeting>("greetings");
 export const credentials = (): Collection<Credential> => getDb().collection<Credential>("credentials");
 
 /**
@@ -82,5 +88,8 @@ export async function ensureIndexes(): Promise<void> {
     plays().createIndex({ startedAt: 1, title: 1, artist: 1 }, { unique: true }),
     plays().createIndex({ startedAt: -1 }),
     credentials().createIndex({ level: 1, title: 1 }),
+    articleTemplates().createIndex({ order: 1, name: 1 }),
+    greetings().createIndex({ status: 1, createdAt: -1 }),
+    greetings().createIndex({ userId: 1, createdAt: -1 }),
   ]);
 }

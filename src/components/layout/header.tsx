@@ -21,6 +21,7 @@ import {
   StreamIcon,
   HelpIcon,
   DiscordIcon,
+  GreetingIcon,
   type IconDefinition,
 } from "@/lib/icons";
 import { Logo } from "./logo";
@@ -263,6 +264,7 @@ const MORE_ICONS: Record<string, IconDefinition> = {
   "/spotlight": SpotlightIcon,
   "/bot": BotIcon,
   "/overlay": StreamIcon,
+  "/gruesse": GreetingIcon,
 };
 
 function moreIcon(item: NavItem): IconDefinition {

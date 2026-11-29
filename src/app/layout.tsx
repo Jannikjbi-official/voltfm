@@ -59,7 +59,10 @@ export const metadata: Metadata = {
   },
   description: site.description,
   applicationName: site.name,
-  alternates: { canonical: "/" },
+  alternates: {
+    canonical: "/",
+    types: { "application/rss+xml": [{ url: "/news/feed.xml", title: `${site.name} News` }] },
+  },
   openGraph: {
     type: "website",
     locale: site.locale,

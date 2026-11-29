@@ -18,6 +18,7 @@ import { formatDayMonth, formatTime } from "@/lib/format";
 import { radioaid, getRadioAidSchedule } from "@/lib/radioaid";
 import { site } from "@/lib/site";
 import { MitmachenWidget } from "@/components/common/mitmachen-widget";
+import { GreetingsTicker } from "@/components/home/greetings-ticker";
 import { Icon, CheckIcon, DiscordIcon } from "@/lib/icons";
 
 export const metadata: Metadata = {
@@ -63,6 +64,11 @@ export default async function HomePage() {
       )}
 
       <CoverStage heading={site.tagline} />
+
+      {/* Hoerer-Gruesse als Laufband direkt unter der Buehne. */}
+      <section className="shell pt-2" aria-label="Grüße von Hörern">
+        <GreetingsTicker />
+      </section>
 
       {/* Mitmach-Widget des Portals, als eine Zeile unter der Buehne. */}
       <section className="shell pt-2" aria-label="Mitmachen bei VoltFM">

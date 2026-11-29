@@ -358,3 +358,42 @@ export interface Credential {
   lastViewedBy?: string;
   lastViewedAt?: Date;
 }
+
+/**
+ * Vorlage fuer einen neuen Artikel (Admin → News → Vorlagen). Fuellt nur das
+ * Formular vor — gespeichert wird danach ein ganz normaler Artikel.
+ */
+export interface ArticleTemplate {
+  _id?: ObjectId;
+  name: string;
+  /** Wofuer die Vorlage gedacht ist, eine Zeile. */
+  description?: string;
+  title: string;
+  excerpt: string;
+  /** Markdown, so wie es im Editor stehen soll. */
+  content: string;
+  categorySlug?: string;
+  tags: string[];
+  order: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type GreetingStatus = "pending" | "approved" | "rejected";
+
+/**
+ * Ein Hoerer-Gruss (/gruesse). Kommt nur von angemeldeten Konten und ist erst
+ * nach Freigabe im Admin oeffentlich zu sehen — dann auf /gruesse und als
+ * Laufband auf der Startseite.
+ */
+export interface Greeting {
+  _id?: ObjectId;
+  text: string;
+  /** Der Name, der oeffentlich dabeisteht — vom Absender gewaehlt. */
+  name: string;
+  userId: string;
+  status: GreetingStatus;
+  createdAt: Date;
+  reviewedAt?: Date;
+  reviewedBy?: string;
+}

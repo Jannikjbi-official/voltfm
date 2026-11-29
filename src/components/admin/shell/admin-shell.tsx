@@ -95,7 +95,7 @@ export function AdminShell({
   const crumbs: { label: string; href?: string }[] = [{ label: "Admin", href: "/admin" }];
   if (current && current.href !== "/admin") crumbs.push({ label: current.label, href: current.href });
   if (pathname === "/admin/news/new") crumbs.push({ label: "Neuer Artikel" });
-  else if (/^\/admin\/news\/[^/]+$/.test(pathname)) crumbs.push({ label: "Bearbeiten" });
+  else if (current?.href === "/admin/news" && /^\/admin\/news\/[^/]+$/.test(pathname)) crumbs.push({ label: "Bearbeiten" });
 
   const paletteEntries: PaletteEntry[] = [
     ...all.map((entry) => ({ id: `nav-${entry.href}`, label: entry.label, group: "Bereiche", icon: entry.icon, href: entry.href })),
@@ -158,7 +158,7 @@ export function AdminShell({
             <ul className="well flex flex-col gap-0.5 rounded-[var(--radius)] p-1 pb-1.5">
               {group.items.map((entry) => (
                 <li key={entry.href}>
-                  <NavItem entry={entry} active={isActive(pathname, entry.href)} onNavigate={onNavigate} />
+                  <NavItem entry={entry} active={entry.href === current?.href} onNavigate={onNavigate} />
                 </li>
               ))}
             </ul>

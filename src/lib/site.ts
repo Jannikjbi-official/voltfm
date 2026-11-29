@@ -196,7 +196,7 @@ export const moreNav: NavItem[] = [
   { href: "/spotlight", label: "Im Fokus", hint: "Leute aus Team und Community" },
   { href: "/bot", label: "Discord-Bot", hint: "VoltFM in deinem Sprachkanal" },
   { href: "/overlay", label: "Stream-Overlay", hint: "VoltFM-Karte für OBS" },
-  { href: "/so-gehts", label: "So geht's", hint: "Hören, wünschen, mitmachen" },
+  { href: "/gruesse", label: "Grüße", hint: "Grüß alle, die gerade mithören" },
   { href: site.discordUrl, label: "Discord", hint: "Ankündigungen und Support", external: true },
 ];
 
@@ -222,6 +222,7 @@ export const sitePages: NavItem[] = [
   ...moreNav.filter((item) => !item.external),
   { href: "/wunsch", label: "Song wünschen", hint: "Wünsche laufen über das VoltFM-Portal" },
   { href: "/mitmachen", label: "So machst du mit", hint: "Moderieren, schreiben oder einfach dabei sein" },
+  { href: "/so-gehts", label: "So geht's", hint: "Hören, wünschen, mitmachen" },
   ...secondaryNav,
 ];
 
@@ -255,6 +256,7 @@ export const footerNav: { title: string; items: NavItem[] }[] = [
     title: "Mitmachen",
     items: [
       { href: site.portalUrl, label: "Bewerben", external: true },
+      { href: "/gruesse", label: "Grüße schicken" },
       { href: "/community", label: "Community" },
       { href: "/partner-werden", label: "Partner werden" },
       { href: "/overlay", label: "Stream-Overlay" },

@@ -21,6 +21,7 @@ import { config } from "dotenv";
 import { MongoClient, type Db } from "mongodb";
 
 import { renderRichText } from "../src/lib/sanitize";
+import { DEFAULT_ARTICLE_TEMPLATES } from "../src/lib/article-templates";
 import { isPreviewDeploy } from "../src/lib/deploy";
 import { radioaid, getRadioAidSchedule } from "../src/lib/radioaid";
 import { formatDayMonth, formatTime } from "../src/lib/format";
@@ -1109,6 +1110,35 @@ const MIGRATIONS: Migration[] = [
     run: async (db) => {
       await db.collection("credentials").createIndex({ level: 1, title: 1 });
       return "Index für credentials angelegt";
+    },
+  },
+  {
+    /* Admin → News → Vorlagen: Index und die ersten Vorlagen. Nach Name und
+       nur, wenn es sie noch nicht gibt — Aenderungen im Admin bleiben. */
+    name: "031-vorlagen",
+    run: async (db, now) => {
+      const collection = db.collection("articleTemplates");
+      await collection.createIndex({ order: 1, name: 1 });
+      let added = 0;
+      for (const template of DEFAULT_ARTICLE_TEMPLATES) {
+        const result = await collection.updateOne(
+          { name: template.name },
+          { $setOnInsert: { ...template, createdAt: now, updatedAt: now } },
+          { upsert: true },
+        );
+        added += result.upsertedCount;
+      }
+      return `${added} Vorlagen angelegt`;
+    },
+  },
+  {
+    /* Hoerer-Gruesse (/gruesse): Freigabeliste und "deine Gruesse". */
+    name: "032-index-greetings",
+    run: async (db) => {
+      const collection = db.collection("greetings");
+      await collection.createIndex({ status: 1, createdAt: -1 });
+      await collection.createIndex({ userId: 1, createdAt: -1 });
+      return "Indexe für greetings angelegt";
     },
   },
 ];

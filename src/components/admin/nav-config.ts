@@ -16,6 +16,8 @@ import {
   PartnerIcon,
   SpotlightIcon,
   KeyIcon,
+  CopyIcon,
+  SendIcon,
   type IconDefinition,
 } from "@/lib/icons";
 
@@ -48,11 +50,13 @@ export function adminNav(scheduleOn: boolean): AdminNavGroup[] {
       label: "Redaktion",
       items: [
         { href: "/admin/news", label: "News", icon: NewsIcon, needs: { resource: "article", actions: ["update"] } },
+        { href: "/admin/news/vorlagen", label: "Vorlagen", icon: CopyIcon, needs: { resource: "article", actions: ["update"] } },
         { href: "/admin/categories", label: "Kategorien", icon: TagIcon, needs: { resource: "category", actions: ["update"] } },
         { href: "/admin/events", label: "Events", icon: EventsIcon, needs: { resource: "event", actions: ["update"] } },
         { href: "/admin/spotlight", label: "Im Fokus", icon: SpotlightIcon, needs: { resource: "spotlight", actions: ["update"] } },
         { href: "/admin/timeline", label: "Zeitleiste", icon: ClockIcon, needs: { resource: "timeline", actions: ["update"] } },
         { href: "/admin/media", label: "Medien", icon: ImageIcon, needs: { resource: "media", actions: ["upload"] } },
+        { href: "/admin/gruesse", label: "Grüße", icon: SendIcon, needs: { resource: "greeting", actions: ["moderate"] } },
         { href: "/admin/ideen", label: "Highlights", icon: IdeaIcon, needs: { resource: "article", actions: ["publish"] } },
         { href: "/admin/markdown", label: "Textformat", icon: EditIcon, needs: { resource: "article", actions: ["update"] } },
       ],

@@ -149,6 +149,9 @@ Nutzer darum bittet, weise auf § 6 Abs. 9 hin und biete den Schalter an.
 | Statische Sender-/Betreiberdaten | `src/lib/site.ts` |
 | Links zu Radio-Verzeichnissen (TuneIn, Streema …), im Admin änderbar | `src/lib/listings.ts`, `src/services/settings/listings.ts`, Admin → Einstellungen |
 | Zugangsdaten fürs Team, verschlüsselt, Sichtbarkeit pro Eintrag | `src/lib/vault.ts`, `src/lib/vault-levels.ts`, `/admin/zugangsdaten` |
+| Vorlagen für neue Artikel (Admin → News → Vorlagen), Startbestand | `src/lib/article-templates.ts`, `/admin/news/vorlagen`, `?vorlage=` auf `/admin/news/new` |
+| Hörer-Grüße: einschicken mit Konto, Freigabe im Admin, Laufband auf der Startseite | `src/lib/greetings.ts`, `src/services/content/greetings.ts`, `/gruesse`, `/admin/gruesse` |
+| RSS-Feed der News | `src/app/news/feed.xml/route.ts` |
 | Vorschläge und Playlist-Ideen aus/in Discord, öffentlich erst nach Freigabe | `src/lib/ideas.ts`, `src/services/discord/ideas.ts`, `/admin/ideen`, `/mitmachen` |
 
 Eine neue Admin-Verwaltung ist normalerweise: Action-Datei schreiben, `FieldDef[]`

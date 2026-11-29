@@ -15,8 +15,10 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-11-29",
-    title: "Häufige Fragen überarbeitet",
+    title: "Grüße, RSS und Häufige Fragen",
     items: [
+      "Neu: Grüße. Mit Konto schickst du einen kurzen Gruß, nach unserer Freigabe läuft er auf der Startseite und steht unter Grüße.",
+      "Die News gibt es jetzt als RSS-Feed, zum Beispiel für deinen Feedreader.",
       "Die FAQ passt zum Player: Sie erklärt, warum wir vor dem Abspielen fragen.",
       "Neue Antworten: welcher Song gerade lief, wie du mitmachst und wie VoltFM in deinen Discord kommt.",
     ],

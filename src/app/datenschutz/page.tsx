@@ -16,6 +16,7 @@ const SECTIONS = [
   { id: "cookies-und-lokale-speicherung", label: "Cookies und lokale Speicherung" },
   { id: "konto-und-anmeldung", label: "Konto und Anmeldung" },
   { id: "kontaktformular", label: "Kontaktformular" },
+  { id: "gruesse", label: "Hörer-Grüße" },
   { id: "mitmach-widget", label: "Mitmach-Widget (VoltFM-Portal)" },
   { id: "vorschlaege-und-playlist-ideen", label: "Highlights aus dem Discord" },
   { id: "bilder-und-uploads-uploadthing", label: "Bilder und Uploads (UploadThing)" },
@@ -320,6 +321,21 @@ export default function DatenschutzPage() {
                 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b bzw. f DSGVO. Die Nachrichten
                 werden gelöscht, sobald die Anfrage abschließend bearbeitet ist und
                 keine gesetzlichen Aufbewahrungspflichten entgegenstehen.
+              </p>
+
+              <h2 id="gruesse">Hörer-Grüße</h2>
+              <p>
+                Unter <a href="/gruesse">Grüße</a> kannst du mit deinem Konto einen kurzen Gruß
+                schicken. Wir speichern dafür den Text, den Namen, den du dazu angibst, die
+                Kennung deines Kontos und den Zeitpunkt; nach unserer Prüfung außerdem, wer ihn
+                freigegeben oder abgelehnt hat. Öffentlich sichtbar sind nur Text, Name und
+                Zeitpunkt, und erst nach Freigabe: auf der Seite Grüße und für zwei Wochen im
+                Laufband der Startseite. Die Kennung deines Kontos zeigen wir nie; sie dient
+                dazu, Missbrauch zu verhindern und dir deine eigenen Grüße anzuzeigen. Du kannst
+                jeden deiner Grüße dort jederzeit selbst löschen, freigegebene eingeschlossen.
+                Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (du nutzt eine Funktion unserer
+                Seite) und für die Missbrauchsabwehr Art. 6 Abs. 1 lit. f DSGVO. Gespeichert
+                bleibt ein Gruß, bis du oder wir ihn löschen oder dein Konto gelöscht wird.
               </p>
 
               <h2 id="mitmach-widget">Mitmach-Widget (VoltFM-Portal)</h2>

@@ -24,6 +24,8 @@ export const statement = {
   /** Zugangsdaten im Admin. Wer welchen Eintrag sieht, regelt zusaetzlich
    *  dessen Sichtbarkeit (src/lib/vault-levels.ts). */
   vault: ["read", "manage"],
+  /** Hoerer-Gruesse freigeben, ablehnen, loeschen. */
+  greeting: ["moderate"],
 } as const;
 
 export const ac = createAccessControl(statement);
@@ -47,6 +49,7 @@ export const editor = ac.newRole({
   partner: ["create", "update", "delete"],
   spotlight: ["create", "update", "delete"],
   vault: ["read"],
+  greeting: ["moderate"],
 });
 
 /** Admin: everything editorial, plus user management. */
@@ -63,6 +66,7 @@ export const admin = ac.newRole({
   spotlight: ["create", "update", "delete"],
   settings: ["read", "update"],
   vault: ["read", "manage"],
+  greeting: ["moderate"],
 });
 
 /** Owner: identical to admin today, but held separately so station ownership
@@ -80,6 +84,7 @@ export const owner = ac.newRole({
   spotlight: ["create", "update", "delete"],
   settings: ["read", "update"],
   vault: ["read", "manage"],
+  greeting: ["moderate"],
 });
 
 export const roles = { user, editor, admin, owner };
