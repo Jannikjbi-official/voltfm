@@ -14,6 +14,14 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-11-29",
+    title: "Häufige Fragen überarbeitet",
+    items: [
+      "Die FAQ passt zum Player: Sie erklärt, warum wir vor dem Abspielen fragen.",
+      "Neue Antworten: welcher Song gerade lief, wie du mitmachst und wie VoltFM in deinen Discord kommt.",
+    ],
+  },
+  {
     date: "2026-11-28",
     title: "Discord-Bot und Mitmachen",
     items: [
@@ -21,6 +29,8 @@ export const changelog: ChangelogEntry[] = [
       "Auf der Startseite, beim Team und im Programm zeigt ein Kasten aus dem VoltFM-Portal, welche Rollen gerade gesucht werden.",
       "„Mitmachen“ steht im Menü und im Footer und führt direkt ins Portal.",
       "Das Programm ist wieder überall verlinkt: im Menü, im Footer und im Player.",
+      "Oben im Menü stehen nur noch die wichtigsten Bereiche, alles Weitere klappt unter „Mehr“ auf.",
+      "Im Footer steht jede Seite nur noch einmal.",
       "Der Beitrag „Neu auf VoltFM: Charts, Archiv und mehr“ fasst die Neuerungen der letzten Tage zusammen.",
     ],
   },

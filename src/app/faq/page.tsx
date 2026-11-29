@@ -10,7 +10,7 @@ import { features, radio, site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Häufige Fragen",
   description:
-    "Warum die Station jannikjbi heißt, wieso es gerade keinen Sendeplan gibt und wie du VoltFM hörst.",
+    "Wie du VoltFM hörst, was gerade lief, wie du dir Songs wünschst und mitmachst — kurz beantwortet.",
   alternates: { canonical: "/faq" },
 };
 
@@ -25,35 +25,56 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: "Wie höre ich VoltFM?",
     answer: (
       <>
-        Über den Play-Knopf oben oder auf der{" "}
-        <Link href="/radio">Radio-Seite</Link>.{" "}
+        Über den Play-Knopf unten im Player oder auf der <Link href="/radio">Radio-Seite</Link>.{" "}
         {radio.embedAllowed
-          ? "Der Stream läuft direkt hier auf der Seite, auch beim Weiterklicken. Beim ersten Mal fragen wir kurz, ob er geladen werden darf."
-          : `Der Klick öffnet ${radio.providerName} in einem neuen Fenster — dort läuft unser Programm.`}{" "}
+          ? "Der Stream läuft direkt hier auf der Seite und spielt weiter, während du dich umsiehst."
+          : `Der Klick öffnet den Webplayer von ${radio.externalName} in einem neuen Fenster, dort läuft unser Programm.`}{" "}
         Ein Konto brauchst du dafür nicht.
       </>
     ),
   },
+  radio.embedAllowed
+    ? {
+        question: "Warum fragt ihr, bevor der Stream startet?",
+        answer: (
+          <>
+            Der Ton kommt von den Servern von {radio.providerName}. Sobald dein Browser sich dorthin
+            verbindet, erfährt {radio.providerName} deine IP-Adresse. Deshalb fragen wir einmal vorher
+            und verbinden erst nach deinem Okay. Die Titelangaben holt unser eigener Server, dafür musst
+            du nichts freigeben. Mehr dazu im <Link href="/datenschutz">Datenschutz</Link>.
+          </>
+        ),
+      }
+    : {
+        question: "Warum öffnet sich zum Hören ein neues Fenster?",
+        answer: (
+          <>
+            Die Nutzungsbedingungen von {radio.providerName} erlauben es, ihre Streams zu verlinken,
+            aber nicht, sie auf fremden Seiten einzubauen. Daran halten wir uns. Was dabei an Daten
+            übertragen wird, steht im <Link href="/datenschutz">Datenschutz</Link>.
+          </>
+        ),
+      },
   {
-    question: `Warum heißt die Station ${site.station} und nicht VoltFM?`,
+    question: "Welcher Song lief gerade eben?",
     answer: (
       <>
-        Die Station gehört Jannik, dem Gründer, und läuft seit Januar 2021 unter
-        seinem Handle — damals gab es den Namen VoltFM noch gar nicht. Eine neue
-        anzulegen hätte Historie, Einstellungen und Hörerinnen gekostet. Die
-        ganze Geschichte steht{" "}
-        <Link href="/news/voltfm-geht-weiter-neue-webseite">in diesem Beitrag</Link>.
+        Unter <Link href="/gespielt">Was lief wann</Link> steht jeder Song mit Tag und Uhrzeit. Welche
+        Songs bei uns am häufigsten laufen, zeigen die <Link href="/charts">Charts</Link>. Gezählt wird
+        seit Ende November 2026, ältere Tage fehlen deshalb.
       </>
     ),
   },
   {
-    question: "Warum läuft der Stream nicht direkt auf der Seite?",
+    question: "Kann ich mir einen Song wünschen?",
     answer: (
       <>
-        Die Nutzungsbedingungen von {radio.providerName} erlauben das Verlinken
-        ihrer Streams, nicht aber das Einbetten auf fremden Seiten. Daran halten
-        wir uns. Was dabei an Daten übertragen wird, steht im{" "}
-        <Link href="/datenschutz">Datenschutz</Link>.
+        Ja, über das{" "}
+        <a href={site.portalUrl} target="_blank" rel="noreferrer noopener">
+          VoltFM-Portal
+        </a>
+        . Solange wir über {radio.providerName} senden, läuft ein Wunsch nicht sofort, sondern kommt in
+        die Playlist, wenn er zu uns passt. Ob das geklappt hat, siehst du im Portal.
       </>
     ),
   },
@@ -61,41 +82,47 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     ? []
     : [
         {
-          question: "Wo ist der Sendeplan hin?",
+          question: "Warum gibt es keine festen Sendezeiten?",
           answer: (
             <>
-              Unser Programm liegt derzeit als eine durchlaufende Playlist bei{" "}
-              {radio.providerName}. Feste Sendezeiten lassen sich damit nicht
-              verlässlich zusagen, und ein Sendeplan, der nicht stimmt, ist
-              schlechter als gar keiner. Sobald wir einen eigenen Sendeserver
-              haben, kommt er zurück — mit Songwünschen, die tatsächlich in der
-              laufenden Sendung landen.
+              Unser Programm läuft gerade als eine durchgehende Playlist bei {radio.providerName}. Feste
+              Sendezeiten können wir damit nicht verlässlich zusagen, und ein Sendeplan, der nicht stimmt,
+              hilft niemandem. Sobald wir einen eigenen Sendeserver haben, gibt es wieder feste Sendungen.
+              Wie es gerade aussieht, steht im <Link href="/programm">Programm</Link>.
             </>
           ),
         },
       ]),
   {
-    question: "Kann ich mir etwas wünschen?",
+    question: "Wie kann ich mitmachen?",
     answer: (
       <>
-        Ja, über das{" "}
+        Offene Rollen, von Moderation bis Social Media, findest du im{" "}
         <a href={site.portalUrl} target="_blank" rel="noreferrer noopener">
           VoltFM-Portal
         </a>
-        . Solange wir über {radio.providerName} senden, landet ein Wunsch nicht
-        automatisch im Programm, aber wir nehmen ihn in die Rotation auf, wenn er
-        passt.
+        . Du meldest dich mit Discord an, bewirbst dich und siehst dort jederzeit den Stand. Auch eine
+        eigene Sendung kannst du dort vorschlagen. Vorerfahrung brauchst du nicht.
       </>
     ),
   },
   {
-    question: "Kann ich selbst moderieren?",
+    question: "Kann ich VoltFM in meinem Discord hören?",
     answer: (
       <>
-        Ja. Wir schreiben offene Stellen in unserem Bewerbungsportal aus — dort
-        suchst du dir aus, worauf du Lust hast. Bei manchen Stellen gehört ein
-        kleiner Test dazu. Die Wege stehen auf{" "}
-        <Link href="/mitmachen">Mitmachen</Link>.
+        Ja, mit unserem Bot „VoltFM Radio“. Er spielt den Livestream in einem Sprachkanal deines
+        Servers. Wie du ihn einrichtest, steht auf der <Link href="/bot">Bot-Seite</Link>.
+      </>
+    ),
+  },
+  {
+    question: `Warum heißt die Station bei ${radio.providerName} ${site.station}?`,
+    answer: (
+      <>
+        Die Station gehört Jannik, dem Gründer, und läuft seit Januar 2021 unter seinem Namen. Den
+        Namen VoltFM gab es damals noch nicht. Eine neue Station hätte Verlauf, Einstellungen und
+        Hörer gekostet. Die ganze Geschichte steht{" "}
+        <Link href="/news/voltfm-geht-weiter-neue-webseite">in diesem Beitrag</Link>.
       </>
     ),
   },
@@ -103,10 +130,9 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: "Kostet VoltFM etwas, und gibt es Werbung?",
     answer: (
       <>
-        VoltFM ist nicht-kommerziell: Wir verlangen nichts und verdienen nichts
-        daran. Werbung im Stream gibt es trotzdem — die schaltet{" "}
-        {radio.providerName} und finanziert damit die Ausstrahlung und die
-        Musikrechte. Darauf haben wir keinen Einfluss.
+        VoltFM kostet nichts und verdient nichts. Werbung im Stream kann es trotzdem geben: Die schaltet{" "}
+        {radio.providerName} und bezahlt damit Ausstrahlung und Musikrechte. Darauf haben wir keinen
+        Einfluss.
       </>
     ),
   },
@@ -114,9 +140,9 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     question: "Wie erreiche ich euch?",
     answer: (
       <>
-        Am schnellsten über ein Ticket im Discord. Für Rechtliches und
-        Datenschutz gibt es die Adresse im <Link href="/impressum">Impressum</Link>.
-        Mehr dazu auf der <Link href="/kontakt">Kontaktseite</Link>.
+        Am schnellsten über ein Ticket im Discord. Alle Wege, auch per E-Mail, stehen auf der{" "}
+        <Link href="/kontakt">Kontaktseite</Link>. Wartest du auf eine Antwort per Mail, schau bitte
+        auch in deinen Spam-Ordner.
       </>
     ),
   },
@@ -127,7 +153,7 @@ export default function FaqPage() {
     <>
       <PageHeader
         title="Gute Frage."
-        description="Das hier wird uns am häufigsten gefragt — mit ehrlichen Antworten statt Marketingsätzen."
+        description="Das wird uns am häufigsten gefragt, mit kurzen und ehrlichen Antworten."
         breadcrumbs={[
           { href: "/", label: "Start" },
           { href: "/faq", label: "Häufige Fragen" },
