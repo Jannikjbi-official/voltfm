@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
 import { getAdventState } from "@/lib/advent";
-import { listOpenAdventDoors } from "@/services/content/advent";
 import { AdventCalendar } from "./advent-calendar";
 
 export const metadata: Metadata = {
@@ -14,9 +13,8 @@ export const metadata: Metadata = {
    rechnen statt einen Stand aus dem Cache zu zeigen. */
 export const dynamic = "force-dynamic";
 
-export default async function AdventPage() {
+export default function AdventPage() {
   const state = getAdventState();
-  const doors = await listOpenAdventDoors(state.openUpTo);
 
   const description =
     state.phase === "running"
@@ -38,7 +36,6 @@ export default async function AdventPage() {
       />
       <section className="shell py-8">
         <AdventCalendar
-          doors={doors}
           openUpTo={state.openUpTo}
           today={state.today}
           year={state.year}

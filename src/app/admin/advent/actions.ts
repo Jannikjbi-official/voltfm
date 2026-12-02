@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 
-import { adventDoors } from "@/db/collections";
+import { adventItems } from "@/db/collections";
 import { assertAdmin, assertCan, AuthorizationError } from "@/lib/session";
 import {
   ADVENT_DOORS,
@@ -16,11 +16,10 @@ import {
 import type { EntityFormState } from "@/components/admin/entity-types";
 
 const schema = z.object({
-  day: z.coerce
-    .number({ message: "Welche Tür?" })
-    .int()
-    .min(1, "Türen gibt es von 1 bis 24.")
-    .max(ADVENT_DOORS, "Türen gibt es von 1 bis 24."),
+  /* Leer: Der Inhalt wandert und landet bei jedem hinter einer anderen Tuer. */
+  day: z
+    .union([z.literal(""), z.coerce.number().int().min(1, "Türen gibt es von 1 bis 24.").max(ADVENT_DOORS, "Türen gibt es von 1 bis 24.")])
+    .optional(),
   title: z.string().trim().min(2, "Der Titel ist zu kurz.").max(ADVENT_TITLE_MAX, "Der Titel ist zu lang."),
   text: z.string().trim().min(2, "Hinter die Tür gehört ein Text.").max(ADVENT_TEXT_MAX, "Der Text ist zu lang."),
   href: z
@@ -48,12 +47,12 @@ function revalidate() {
   revalidatePath("/advent");
 }
 
-export async function saveAdventDoor(_prev: EntityFormState, formData: FormData): Promise<EntityFormState> {
+export async function saveAdventItem(_prev: EntityFormState, formData: FormData): Promise<EntityFormState> {
   const denied = await authorize();
   if (denied) return denied;
 
   const parsed = schema.safeParse({
-    day: formData.get("day"),
+    day: String(formData.get("day") ?? "").trim(),
     title: formData.get("title") ?? "",
     text: formData.get("text") ?? "",
     href: formData.get("href") ?? "",
@@ -66,41 +65,43 @@ export async function saveAdventDoor(_prev: EntityFormState, formData: FormData)
   const now = new Date();
   /* Ohne Link fallen Link und Beschriftung ganz weg, statt als null stehen zu bleiben. */
   const link = data.href ? { href: data.href, ...(data.linkLabel ? { linkLabel: data.linkLabel } : {}) } : {};
-  const doc = { day: data.day, title: data.title, text: data.text, ...link, updatedAt: now };
-  const unset = { ...(data.href ? {} : { href: "" as const }), ...(data.linkLabel && data.href ? {} : { linkLabel: "" as const }) };
+  const day = typeof data.day === "number" ? data.day : undefined;
+  const doc = { title: data.title, text: data.text, ...link, ...(day ? { day } : {}), updatedAt: now };
+  const unset = {
+    ...(data.href ? {} : { href: "" as const }),
+    ...(data.linkLabel && data.href ? {} : { linkLabel: "" as const }),
+    ...(day ? {} : { day: "" as const }),
+  };
 
   const id = String(formData.get("id") ?? "").trim();
   try {
     if (id) {
-      if (!ObjectId.isValid(id)) return { status: "error", message: "Unbekannte Tür." };
-      const result = await adventDoors().updateOne(
+      if (!ObjectId.isValid(id)) return { status: "error", message: "Unbekannter Eintrag." };
+      const result = await adventItems().updateOne(
         { _id: new ObjectId(id) },
         { $set: doc, ...(Object.keys(unset).length ? { $unset: unset } : {}) },
       );
-      if (!result.matchedCount) return { status: "error", message: "Unbekannte Tür." };
+      if (!result.matchedCount) return { status: "error", message: "Unbekannter Eintrag." };
     } else {
-      await adventDoors().insertOne({ ...doc, createdAt: now });
+      await adventItems().insertOne({ ...doc, createdAt: now });
     }
   } catch (error) {
-    if ((error as { code?: number }).code === 11000) {
-      return { status: "error", message: `Tür ${data.day} gibt es schon. Bearbeite sie in der Liste.` };
-    }
-    console.error("[admin] saveAdventDoor failed", error);
+    console.error("[admin] saveAdventItem failed", error);
     return { status: "error", message: "Speichern fehlgeschlagen." };
   }
 
   revalidate();
-  return { status: "success", message: `Tür ${data.day} gespeichert.` };
+  return { status: "success", message: `„${data.title}“ gespeichert.` };
 }
 
-export async function deleteAdventDoor(_prev: EntityFormState, formData: FormData): Promise<EntityFormState> {
+export async function deleteAdventItem(_prev: EntityFormState, formData: FormData): Promise<EntityFormState> {
   const denied = await authorize();
   if (denied) return denied;
 
   const id = String(formData.get("id") ?? "");
-  if (!ObjectId.isValid(id)) return { status: "error", message: "Unbekannte Tür." };
-  await adventDoors().deleteOne({ _id: new ObjectId(id) });
+  if (!ObjectId.isValid(id)) return { status: "error", message: "Unbekannter Eintrag." };
+  await adventItems().deleteOne({ _id: new ObjectId(id) });
 
   revalidate();
-  return { status: "success", message: "Tür gelöscht. Dahinter steht jetzt wieder der Startbestand." };
+  return { status: "success", message: "Eintrag gelöscht." };
 }

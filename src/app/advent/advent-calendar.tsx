@@ -2,28 +2,74 @@
 
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/common/button-link";
-import { ADVENT_GRID_ORDER, type AdventDoorContent, type AdventPhase } from "@/lib/advent";
+import { adventGridOrder, isAdventSeed, type AdventDoorContent, type AdventPhase } from "@/lib/advent";
+import { openAdventDoors } from "./actions";
+
+const SEED_KEY = "voltfm-advent-seed";
+
+/** Die Zufallskennung dieses Browsers — beim ersten Besuch neu angelegt. */
+function readOrCreateSeed(): string {
+  try {
+    const stored = window.localStorage.getItem(SEED_KEY);
+    if (isAdventSeed(stored)) return stored;
+  } catch {
+    // Privates Fenster: dann gibt es bei jedem Besuch einen neuen Kalender.
+  }
+  const bytes = new Uint8Array(12);
+  window.crypto.getRandomValues(bytes);
+  const seed = Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("");
+  try {
+    window.localStorage.setItem(SEED_KEY, seed);
+  } catch {
+    // siehe oben
+  }
+  return seed;
+}
 
 /**
- * Das Tuerchen-Raster. Welche Tueren offen sein duerfen, entscheidet der
- * Server: Er schickt nur deren Inhalte mit. Hier wird nur gemerkt, welche
- * man schon aufgemacht hat — im localStorage dieses Browsers, sonst nirgends.
+ * Das Tuerchen-Raster. Jeder Besucher hat seinen eigenen Kalender: Aus einer
+ * Zufallskennung im Browser folgen die Reihenfolge der Tueren und welcher
+ * Inhalt dahinter steckt. Welche Tueren offen sein duerfen, entscheidet der
+ * Server und schickt nur deren Inhalte. Welche man schon aufgemacht hat,
+ * merkt sich nur dieser Browser.
  */
 export function AdventCalendar({
-  doors,
   openUpTo,
   today,
   year,
   phase,
 }: {
-  doors: AdventDoorContent[];
   openUpTo: number;
   today: number | null;
   year: number;
   phase: AdventPhase;
 }) {
   const storageKey = `voltfm-advent-${year}`;
+  /** Erst nach dem Hydrieren bekannt — vorher ein Platzhalter-Raster. */
+  const [order, setOrder] = useState<number[] | null>(null);
+  const [doors, setDoors] = useState<AdventDoorContent[]>([]);
   const byDay = new Map(doors.map((door) => [door.day, door]));
+
+  useEffect(() => {
+    let cancelled = false;
+    const seed = readOrCreateSeed();
+    const timer = setTimeout(() => {
+      if (!cancelled) setOrder(adventGridOrder(seed, year));
+    }, 0);
+    if (openUpTo > 0) {
+      openAdventDoors(seed)
+        .then((result) => {
+          if (!cancelled) setDoors(result);
+        })
+        .catch(() => {
+          // Ohne Inhalte bleiben die Tueren eben zu; der Rest der Seite steht.
+        });
+    }
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [year, openUpTo]);
 
   /** Erst nach dem Hydrieren bekannt — vorher sind alle Tueren zu. */
   const [opened, setOpened] = useState<Set<number>>(() => new Set());
@@ -65,8 +111,14 @@ export function AdventCalendar({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-      <ol className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3" aria-label="Türen des Adventskalenders">
-        {ADVENT_GRID_ORDER.map((day) => {
+      <ol className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3" aria-label="Türen des Adventskalenders" aria-busy={!order}>
+        {!order &&
+          Array.from({ length: 24 }, (_, index) => (
+            <li key={index} aria-hidden="true">
+              <span className="well block aspect-square w-full rounded-[var(--radius)] sm:aspect-[5/4]" />
+            </li>
+          ))}
+        {order?.map((day) => {
           const locked = day > openUpTo;
           const isOpen = !locked && opened.has(day);
           const isToday = day === today;

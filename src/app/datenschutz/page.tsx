@@ -280,10 +280,15 @@ export default function DatenschutzPage() {
                   Unter der Playlist kannst du das jederzeit zurücknehmen.
                 </li>
                 <li>
-                  <strong>voltfm-advent-&lt;Jahr&gt;</strong> — nur wenn du im{" "}
-                  <a href="/advent">Adventskalender</a> eine Tür öffnest: merkt sich im
-                  Speicher deines Browsers, welche Türen du schon aufgemacht hast. Der
-                  Eintrag verlässt deinen Browser nicht.
+                  <strong>voltfm-advent-seed</strong> und{" "}
+                  <strong>voltfm-advent-&lt;Jahr&gt;</strong> — nur wenn du den{" "}
+                  <a href="/advent">Adventskalender</a> aufrufst. Im Speicher deines
+                  Browsers liegt eine Zufallskennung, aus der sich deine eigene
+                  Reihenfolge der Türen und ihre Inhalte ergeben, und welche Türen du
+                  schon geöffnet hast. Die Kennung schickt dein Browser beim Öffnen des
+                  Kalenders an unseren Server, damit er die passenden Inhalte
+                  heraussucht; gespeichert wird sie dort nicht, und mit deinem Konto
+                  verknüpfen wir sie nicht.
                 </li>
                 <li>
                   <strong>Sitzungs-Cookies</strong> — nur wenn du dich anmeldest, zur

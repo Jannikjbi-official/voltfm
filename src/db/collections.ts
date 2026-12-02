@@ -1,7 +1,7 @@
 import type { Collection } from "mongodb";
 import { getDb } from "./client";
 import type {
-  AdventDoor,
+  AdventEntry,
   Article,
   ArticleTemplate,
   Category,
@@ -52,8 +52,8 @@ export const plays = (): Collection<Play> => getDb().collection<Play>("plays");
 export const greetings = (): Collection<Greeting> => getDb().collection<Greeting>("greetings");
 /** Zugangsdaten fuer das Team (Admin → Zugangsdaten), verschluesselt. */
 export const credentials = (): Collection<Credential> => getDb().collection<Credential>("credentials");
-/** Tueren des Adventskalenders (/advent). */
-export const adventDoors = (): Collection<AdventDoor> => getDb().collection<AdventDoor>("adventDoors");
+/** Inhalte des Adventskalenders (/advent), verteilt pro Besucher. */
+export const adventItems = (): Collection<AdventEntry> => getDb().collection<AdventEntry>("adventItems");
 
 /**
  * Index creation is idempotent, so this is safe to run from the seed script or
@@ -94,6 +94,6 @@ export async function ensureIndexes(): Promise<void> {
     articleTemplates().createIndex({ order: 1, name: 1 }),
     greetings().createIndex({ status: 1, createdAt: -1 }),
     greetings().createIndex({ userId: 1, createdAt: -1 }),
-    adventDoors().createIndex({ day: 1 }, { unique: true }),
+    adventItems().createIndex({ day: 1, title: 1 }),
   ]);
 }

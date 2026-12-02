@@ -22,7 +22,7 @@ import { MongoClient, type Db } from "mongodb";
 
 import { renderRichText } from "../src/lib/sanitize";
 import { DEFAULT_ARTICLE_TEMPLATES } from "../src/lib/article-templates";
-import { DEFAULT_ADVENT_DOORS } from "../src/lib/advent";
+import { DEFAULT_ADVENT_ITEMS } from "../src/lib/advent";
 import { isPreviewDeploy } from "../src/lib/deploy";
 import { radioaid, getRadioAidSchedule } from "../src/lib/radioaid";
 import { formatDayMonth, formatTime } from "../src/lib/format";
@@ -1143,22 +1143,33 @@ const MIGRATIONS: Migration[] = [
     },
   },
   {
-    /* Adventskalender: Startbestand fuer die 24 Tueren. Legt nur fehlende an,
-       bearbeitete Tueren bleiben, wie sie sind. */
+    /* Erste Fassung des Adventskalenders (eine feste Tuer pro Tag). Ersetzt
+       durch 034 — auf neuen Datenbanken tut sie nichts mehr. */
     name: "033-adventskalender",
+    run: async () => "ersetzt durch 034",
+  },
+  {
+    /* Adventskalender mit eigener Mischung pro Besucher: Inhalte liegen in
+       adventItems. Die alte Sammlung adventDoors (feste Tuer pro Tag) hielt
+       nur den Startbestand vom 2.12.2026 und wird entfernt. Legt nur fehlende
+       Eintraege an (nach Titel), bearbeitete bleiben, wie sie sind. */
+    name: "034-adventskalender-mischung",
     run: async (db, now) => {
-      const collection = db.collection("adventDoors");
-      await collection.createIndex({ day: 1 }, { unique: true });
+      const old = await db.listCollections({ name: "adventDoors" }).toArray();
+      if (old.length > 0) await db.collection("adventDoors").drop();
+
+      const collection = db.collection("adventItems");
+      await collection.createIndex({ day: 1, title: 1 });
       let added = 0;
-      for (const door of DEFAULT_ADVENT_DOORS) {
+      for (const item of DEFAULT_ADVENT_ITEMS) {
         const result = await collection.updateOne(
-          { day: door.day },
-          { $setOnInsert: { ...door, createdAt: now, updatedAt: now } },
+          { title: item.title },
+          { $setOnInsert: { ...item, createdAt: now, updatedAt: now } },
           { upsert: true },
         );
         added += result.upsertedCount;
       }
-      return `${added} Türen angelegt`;
+      return `${added} Einträge angelegt${old.length > 0 ? ", adventDoors entfernt" : ""}`;
     },
   },
 ];
