@@ -19,6 +19,7 @@ export const changelog: ChangelogEntry[] = [
     items: [
       "Neu: der Adventskalender. Bis Heiligabend geht jeden Tag um Mitternacht eine Tür auf.",
       "Jeder hat seinen eigenen Kalender: Reihenfolge der Türen und was dahinter steckt, sind bei jedem anders. Nur Tage wie Nikolaus und Heiligabend sind bei allen gleich.",
+      "Hinter den Türen stecken über 80 Sachen: Geschichten zu Weihnachtsliedern, Bräuche aus aller Welt, Rezepte, Bastelideen, Spiele und Witze.",
       "Bis zum 6. Januar hängt eine Lichterkette an der Kopfzeile. Wer in den Einstellungen weniger Bewegung gewählt hat, sieht sie ohne Blinken.",
     ],
   },

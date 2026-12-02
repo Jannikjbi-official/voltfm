@@ -1172,6 +1172,26 @@ const MIGRATIONS: Migration[] = [
       return `${added} Einträge angelegt${old.length > 0 ? ", adventDoors entfernt" : ""}`;
     },
   },
+  {
+    /* Mehr Inhalte im Adventskalender (86 statt 33). Legt nur fehlende
+       Eintraege an (nach Titel), bearbeitete und geloeschte bleiben, wie sie
+       sind — ein im Admin geloeschter Startbestand kommt hiermit aber zurueck,
+       falls sein Titel in DEFAULT_ADVENT_ITEMS steht. */
+    name: "035-adventskalender-mehr",
+    run: async (db, now) => {
+      const collection = db.collection("adventItems");
+      let added = 0;
+      for (const item of DEFAULT_ADVENT_ITEMS) {
+        const result = await collection.updateOne(
+          { title: item.title },
+          { $setOnInsert: { ...item, createdAt: now, updatedAt: now } },
+          { upsert: true },
+        );
+        added += result.upsertedCount;
+      }
+      return `${added} Einträge angelegt`;
+    },
+  },
 ];
 
 /* --- Der Lauf ------------------------------------------------------------- */

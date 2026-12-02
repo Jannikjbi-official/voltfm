@@ -340,4 +340,255 @@ export const DEFAULT_ADVENT_ITEMS: AdventItem[] = [
     href: "/charts",
     linkLabel: "Zu den Charts",
   },
+  /* --- Weitere Fassungen fuer feste Tage (der Zufall waehlt eine) --- */
+  {
+    day: 6,
+    title: "Stiefel geputzt?",
+    text: "In der Nacht auf den 6. Dezember stellen Kinder ihre geputzten Stiefel vor die Tür, morgens stecken Nüsse, Mandarinen und Schokolade darin. Wer heute leer ausgegangen ist: Hier gibt es wenigstens Musik.",
+    href: "/radio",
+    linkLabel: "Jetzt hören",
+  },
+  {
+    day: 24,
+    title: "Heiligabend",
+    text: "Geschafft, die letzte Tür. Danke, dass du den ganzen Advent über reingeschaut hast. Wir wünschen dir ruhige, schöne Feiertage, mit den Menschen, die dir wichtig sind, und der Musik, die dazugehört.",
+    href: "/radio",
+    linkLabel: "Jetzt hören",
+  },
+
+  /* --- Noch mehr Weihnachtslieder --- */
+  {
+    title: "Rudolph",
+    text: "Rudolph mit der roten Nase hat sich 1939 Robert L. May für ein Heftchen eines amerikanischen Kaufhauses ausgedacht. Sein Schwager Johnny Marks machte daraus das Lied, 1949 sang es Gene Autry.",
+  },
+  {
+    title: "Fairytale of New York",
+    text: "The Pogues und Kirsty MacColl haben „Fairytale of New York“ 1987 veröffentlicht. Ein Weihnachtslied, in dem sich zwei Leute ziemlich heftig streiten, und trotzdem einer der beliebtesten Weihnachtssongs in Großbritannien.",
+  },
+  {
+    title: "Rockin’ Around the Christmas Tree",
+    text: "Brenda Lee war 13, als sie den Song 1958 aufnahm. Platz 1 der US-Charts erreichte er erst im Dezember 2023, 65 Jahre später.",
+  },
+  {
+    title: "Jingle Bell Rock",
+    text: "Bobby Helms hat „Jingle Bell Rock“ 1957 aufgenommen. Seitdem kommt der Song jedes Jahr zurück, spätestens wenn die ersten Lichter in der Stadt hängen.",
+  },
+  {
+    title: "Happy Xmas (War Is Over)",
+    text: "John Lennon und Yoko Ono haben „Happy Xmas (War Is Over)“ 1971 veröffentlicht. Im Hintergrund singt ein Kinderchor aus Harlem mit.",
+  },
+  {
+    title: "Wonderful Christmastime",
+    text: "Paul McCartney hat „Wonderful Christmastime“ 1979 aufgenommen und fast alles darauf selbst eingespielt. Der Synthesizer-Sound ist bis heute sofort zu erkennen.",
+  },
+  {
+    title: "Do They Know It’s Christmas?",
+    text: "1984 riefen Bob Geldof und Midge Ure für Band Aid Musikerinnen und Musiker zusammen, um gegen die Hungersnot in Äthiopien zu helfen. Die Aufnahme entstand an einem einzigen Tag.",
+  },
+  {
+    title: "Alle Jahre wieder",
+    text: "Den Text schrieb Wilhelm Hey 1837, die bekannteste Melodie stammt von Friedrich Silcher. Seitdem kommt das Lied, wie der Titel verspricht, alle Jahre wieder.",
+  },
+  {
+    title: "Leise rieselt der Schnee",
+    text: "Das Lied schrieb der Pfarrer Eduard Ebel 1895, Text und Melodie. Ursprünglich hieß es „Weihnachtsgruß“.",
+  },
+  {
+    title: "O du fröhliche",
+    text: "Johannes Daniel Falk schrieb den Text 1816 in Weimar für Kinder, um die er sich kümmerte. Die Melodie stammt aus einem sizilianischen Marienlied.",
+  },
+
+  /* --- Braeuche aus aller Welt --- */
+  {
+    title: "Der Weihnachtsfrieden 1914",
+    text: "Im ersten Weltkrieg legten an Weihnachten 1914 an manchen Stellen der Westfront Soldaten die Waffen nieder. Sie sangen Weihnachtslieder, tauschten Kleinigkeiten und spielten zum Teil Fußball zwischen den Gräben.",
+  },
+  {
+    title: "Weihnachten in Japan",
+    text: "In Japan essen viele Familien an Weihnachten Brathähnchen von KFC. Der Brauch geht auf eine Werbekampagne von 1974 zurück und ist inzwischen so beliebt, dass man vorbestellen muss.",
+  },
+  {
+    title: "Bücherflut in Island",
+    text: "In Island gibt es an Heiligabend Bücher, und dann wird gelesen, am besten mit Schokolade. Der Brauch heißt Jólabókaflóð, Weihnachtsbücherflut.",
+  },
+  {
+    title: "Weihnachten im Sommer",
+    text: "In Australien fällt Weihnachten in den Hochsommer. Statt Schnee gibt es oft Grillen, Strand und Sonnencreme.",
+  },
+  {
+    title: "Die Weihnachtsgurke",
+    text: "In den USA gilt sie als deutscher Brauch: Eine Glasgurke wird im Baum versteckt, wer sie findet, bekommt ein extra Geschenk. In Deutschland kennt sie dagegen kaum jemand.",
+  },
+  {
+    title: "Frohe Weihnachten auf …",
+    text: "Joyeux Noël (Französisch), Buon Natale (Italienisch), Feliz Navidad (Spanisch), God Jul (Schwedisch), Vrolijk Kerstfeest (Niederländisch), Wesołych Świąt (Polnisch). Such dir eins aus und schick es jemandem.",
+  },
+  {
+    title: "Christbaumkugeln aus Lauscha",
+    text: "Die gläserne Christbaumkugel kommt aus Lauscha in Thüringen. Glasbläser fertigten dort im 19. Jahrhundert die ersten, und bis heute wird dort Baumschmuck geblasen.",
+  },
+  {
+    title: "Striezelmarkt",
+    text: "Der Dresdner Striezelmarkt wurde 1434 zum ersten Mal erwähnt und gilt als einer der ältesten Weihnachtsmärkte Deutschlands. Sein Name kommt vom Striezel, einem alten Wort für Stollen.",
+  },
+  {
+    title: "Advent heißt Ankunft",
+    text: "Das Wort kommt vom lateinischen „adventus“, Ankunft. Der Advent beginnt am vierten Sonntag vor Weihnachten, deshalb ist er jedes Jahr unterschiedlich lang.",
+  },
+  {
+    title: "Der Weihnachtsstern",
+    text: "Die Pflanze mit den roten Blättern stammt aus Mexiko. Die roten „Blüten“ sind übrigens Blätter, die eigentlichen Blüten sind die kleinen gelben Knospen in der Mitte.",
+  },
+  {
+    title: "Sternsinger",
+    text: "Um den 6. Januar ziehen Sternsinger von Haus zu Haus und schreiben mit Kreide den Segen an die Tür, etwa 20*C+M+B+27. Die Buchstaben stehen für „Christus mansionem benedicat“: Christus segne dieses Haus.",
+  },
+
+  /* --- Noch mehr Rezepte --- */
+  {
+    title: "Schoko-Crossies",
+    text: "200 Gramm Schokolade langsam schmelzen, 100 Gramm Cornflakes unterheben, mit zwei Teelöffeln kleine Häufchen auf Backpapier setzen und fest werden lassen. Fertig in zehn Minuten, weg in fünf.",
+  },
+  {
+    title: "Vanillekipferl",
+    text: "250 g Mehl, 200 g kalte Butter, 100 g gemahlene Mandeln, 80 g Zucker und das Mark einer Vanilleschote verkneten, eine Stunde kühlen. Kleine Hörnchen formen, bei 180 Grad etwa 10 Minuten backen und noch warm in Puderzucker mit Vanillezucker wälzen.",
+  },
+  {
+    title: "Butterplätzchen",
+    text: "250 g Mehl, 125 g Butter, 100 g Zucker, ein Ei und eine Prise Salz verkneten, eine halbe Stunde kühlen. Ausrollen, ausstechen, bei 180 Grad 8 bis 10 Minuten backen. Verzieren ist Pflicht, Streusel sind erlaubt.",
+  },
+  {
+    title: "Zimt-Popcorn",
+    text: "Popcorn wie gewohnt machen. Etwas Butter schmelzen, einen Löffel Zucker und einen halben Teelöffel Zimt einrühren und über das warme Popcorn geben. Gut durchschütteln, fertig ist der Filmabend.",
+  },
+  {
+    title: "Bratapfel-Tee",
+    text: "Einen Apfel in Würfel schneiden und mit einer Zimtstange, zwei Nelken und einem halben Liter Wasser zehn Minuten köcheln lassen. Abseihen, mit etwas Honig süßen. Riecht wie ein Weihnachtsmarkt.",
+  },
+
+  /* --- Noch mehr zum Basteln --- */
+  {
+    title: "Schneekugel im Glas",
+    text: "Eine kleine Figur mit wasserfestem Kleber auf die Innenseite eines Schraubglasdeckels kleben. Glas mit Wasser und einem Schuss Glycerin füllen, etwas Glitzer dazu, Deckel fest zuschrauben, umdrehen. Schnee nach Bedarf.",
+  },
+  {
+    title: "Papierkette",
+    text: "Bunte Papierstreifen schneiden, den ersten zu einem Ring kleben, den nächsten hindurchfädeln und ebenfalls zukleben. Nach einer Stunde Musik hast du eine Kette durchs ganze Zimmer.",
+  },
+  {
+    title: "Kartoffelstempel",
+    text: "Eine Kartoffel halbieren, einen Stern oder Baum hineinschnitzen, in Farbe tauchen und auf Packpapier drucken. Schon hast du Geschenkpapier, das sonst niemand hat.",
+  },
+  {
+    title: "Windlicht",
+    text: "Ein leeres Marmeladenglas mit Transparentpapier oder getrockneten Blättern bekleben, ein Teelicht hinein. Bitte nicht unbeaufsichtigt brennen lassen.",
+  },
+  {
+    title: "Futter für die Vögel",
+    text: "Kokosfett schmelzen, Vogelfutter einrühren und in Förmchen oder leere Joghurtbecher füllen, einen Faden mit hinein. Fest werden lassen und draußen aufhängen. Die Vögel freuen sich über den Winter.",
+  },
+  {
+    title: "Tannenzapfen-Wichtel",
+    text: "Einen Tannenzapfen als Körper nehmen, eine Holzperle als Kopf aufkleben und aus Filz eine kleine Zipfelmütze schneiden. Ein paar davon, und das Fensterbrett ist bewohnt.",
+  },
+
+  /* --- Noch mehr Ideen --- */
+  {
+    title: "Song-Bingo",
+    text: "Schreib dir neun Wörter auf einen Zettel, etwa Schnee, Glocken, Christmas, Herz, Engel, Nacht, Licht, Baum und Stern. Hör eine Stunde VoltFM und streich ab, was in den Songs vorkommt. Drei in einer Reihe: Bingo.",
+    href: "/radio",
+    linkLabel: "Jetzt hören",
+  },
+  {
+    title: "Weihnachts-Stadt-Land-Fluss",
+    text: "Neue Spalten für den Abend: Weihnachtslied, Plätzchen, Geschenk, etwas Rotes, etwas, das glitzert. Wer bei „X“ noch was findet, hat gewonnen.",
+  },
+  {
+    title: "Wer bin ich?",
+    text: "Jeder bekommt einen Zettel mit einer Weihnachtsfigur auf die Stirn: Rentier, Engel, Schneemann, Nussknacker. Mit Ja-Nein-Fragen herausfinden, wer man ist.",
+  },
+  {
+    title: "Drei gute Dinge",
+    text: "Schreib heute drei Dinge auf, die dieses Jahr gut waren. Klein ist erlaubt. Leg den Zettel weg und lies ihn nächstes Jahr im Advent wieder.",
+  },
+  {
+    title: "Brief an dich selbst",
+    text: "Schreib dir einen Brief für den nächsten Advent: Was ist gerade los, was wünschst du dir, wer ist dir wichtig? Zukleben, irgendwo verstecken, in einem Jahr öffnen.",
+  },
+  {
+    title: "Einfach mal helfen",
+    text: "Frag heute jemanden in deiner Nachbarschaft, ob du etwas mitbringen oder tragen kannst. Kostet fünf Minuten und macht oft den Tag.",
+  },
+  {
+    title: "Karaoke-Abend",
+    text: "Mikrofon oder Haarbürste, egal: Heute wird ein Weihnachtslied laut mitgesungen. Wer sich nicht traut, fängt mit „Feliz Navidad“ an, das kann jeder.",
+  },
+  {
+    title: "Weihnachtsfilm-Abend",
+    text: "Decke, Tee, Plätzchen, und jeder darf einen Lieblingsfilm vorschlagen. Gewählt wird per Los, gemeckert wird nicht.",
+  },
+  {
+    title: "Musik zum Dekorieren",
+    text: "Baum schmücken, Fenster bekleben, Lichterkette entwirren. Klappt alles besser mit Musik im Hintergrund.",
+    href: "/radio",
+    linkLabel: "Jetzt hören",
+  },
+
+  /* --- Noch mehr Witze --- */
+  {
+    title: "Witz zum Fest",
+    text: "„Mama, darf ich den Weihnachtsbaum anzünden?“ „Nein, nur die Kerzen.“",
+  },
+  {
+    title: "Witz vom Nordpol",
+    text: "Warum ist der Weihnachtsmann so gut in Karate? Weil er den schwarzen Gürtel hat.",
+  },
+  {
+    title: "Kalter Witz",
+    text: "Was essen Schneemänner am liebsten? Eis am Stiel.",
+  },
+
+  /* --- Noch mehr von VoltFM --- */
+  {
+    title: "Wer steckt hinter VoltFM?",
+    text: "Lern das Team kennen, das VoltFM möglich macht.",
+    href: "/moderatoren",
+    linkLabel: "Zum Team",
+  },
+  {
+    title: "Mach mit",
+    text: "Moderieren, schreiben oder hinter den Kulissen helfen: Vielleicht bist du nächstes Jahr selbst dabei.",
+    href: "/mitmachen",
+    linkLabel: "So machst du mit",
+  },
+  {
+    title: "Für Streamer",
+    text: "Streamst du über die Feiertage? Mit dem Stream-Overlay zeigst du in OBS, was gerade auf VoltFM läuft.",
+    href: "/overlay",
+    linkLabel: "Zum Overlay",
+  },
+  {
+    title: "Was steht an?",
+    text: "Specials und Community-Termine findest du bei den Events.",
+    href: "/events",
+    linkLabel: "Zu den Events",
+  },
+  {
+    title: "Im Fokus",
+    text: "Hier stellen wir Leute aus Team und Community vor. Mach es dir mit einem Tee gemütlich und lies rein.",
+    href: "/spotlight",
+    linkLabel: "Reinlesen",
+  },
+  {
+    title: "Keinen Beitrag verpassen",
+    text: "Die News gibt es auch als RSS-Feed für deinen Feedreader.",
+    href: "/news/feed.xml",
+    linkLabel: "RSS-Feed",
+  },
+  {
+    title: "Wie hieß der Song noch mal?",
+    text: "Unter „Was lief wann“ steht jeder Song mit Tag und Uhrzeit. Praktisch, wenn dir nur noch die Melodie im Kopf herumgeht.",
+    href: "/gespielt",
+    linkLabel: "Nachschauen",
+  },
 ];
