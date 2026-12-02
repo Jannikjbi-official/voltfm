@@ -1202,6 +1202,16 @@ const MIGRATIONS: Migration[] = [
       return `${result.deletedCount} Einträge entfernt`;
     },
   },
+  {
+    /* Der Titel "Frohe Weihnachten auf …" sah abgeschnitten aus. */
+    name: "037-adventskalender-titel",
+    run: async (db) => {
+      const result = await db
+        .collection("adventItems")
+        .updateMany({ title: "Frohe Weihnachten auf …" }, { $set: { title: "Frohe Weihnachten in anderen Sprachen" } });
+      return `${result.modifiedCount} Titel geändert`;
+    },
+  },
 ];
 
 /* --- Der Lauf ------------------------------------------------------------- */

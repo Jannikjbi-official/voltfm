@@ -414,7 +414,7 @@ export const DEFAULT_ADVENT_ITEMS: AdventItem[] = [
     text: "In den USA gilt sie als deutscher Brauch: Eine Glasgurke wird im Baum versteckt, wer sie findet, bekommt ein extra Geschenk. In Deutschland kennt sie dagegen kaum jemand.",
   },
   {
-    title: "Frohe Weihnachten auf …",
+    title: "Frohe Weihnachten in anderen Sprachen",
     text: "Joyeux Noël (Französisch), Buon Natale (Italienisch), Feliz Navidad (Spanisch), God Jul (Schwedisch), Vrolijk Kerstfeest (Niederländisch), Wesołych Świąt (Polnisch). Such dir eins aus und schick es jemandem.",
   },
   {
