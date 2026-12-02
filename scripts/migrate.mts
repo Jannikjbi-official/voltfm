@@ -22,6 +22,7 @@ import { MongoClient, type Db } from "mongodb";
 
 import { renderRichText } from "../src/lib/sanitize";
 import { DEFAULT_ARTICLE_TEMPLATES } from "../src/lib/article-templates";
+import { DEFAULT_ADVENT_DOORS } from "../src/lib/advent";
 import { isPreviewDeploy } from "../src/lib/deploy";
 import { radioaid, getRadioAidSchedule } from "../src/lib/radioaid";
 import { formatDayMonth, formatTime } from "../src/lib/format";
@@ -1139,6 +1140,25 @@ const MIGRATIONS: Migration[] = [
       await collection.createIndex({ status: 1, createdAt: -1 });
       await collection.createIndex({ userId: 1, createdAt: -1 });
       return "Indexe für greetings angelegt";
+    },
+  },
+  {
+    /* Adventskalender: Startbestand fuer die 24 Tueren. Legt nur fehlende an,
+       bearbeitete Tueren bleiben, wie sie sind. */
+    name: "033-adventskalender",
+    run: async (db, now) => {
+      const collection = db.collection("adventDoors");
+      await collection.createIndex({ day: 1 }, { unique: true });
+      let added = 0;
+      for (const door of DEFAULT_ADVENT_DOORS) {
+        const result = await collection.updateOne(
+          { day: door.day },
+          { $setOnInsert: { ...door, createdAt: now, updatedAt: now } },
+          { upsert: true },
+        );
+        added += result.upsertedCount;
+      }
+      return `${added} Türen angelegt`;
     },
   },
 ];

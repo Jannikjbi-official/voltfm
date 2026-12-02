@@ -1,4 +1,5 @@
 import { getRadioAidSchedule } from "@/lib/radioaid";
+import { isChristmasSeason } from "@/lib/advent";
 
 /**
  * Static station identity + navigation. Everything that is not editable in the
@@ -190,6 +191,8 @@ export const mainNav: NavItem[] = [
 
 /** Das Klappmenue "Mehr" in der Kopfzeile, am Handy als eigene Gruppe. */
 export const moreNav: NavItem[] = [
+  /* Nur vom 1. Dezember bis 6. Januar — siehe buildMoreNav(). */
+  { href: "/advent", label: "Adventskalender", hint: "Jeden Tag eine Tür bis Heiligabend", seasonal: true },
   { href: "/charts", label: "Charts", hint: "Was bei uns am häufigsten läuft" },
   { href: "/gespielt", label: "Was lief wann", hint: "Jeder Song mit Tag und Uhrzeit" },
   { href: "/partner", label: "Partner", hint: "Projekte, mit denen wir arbeiten" },
@@ -288,6 +291,11 @@ export function buildMainNav(now: Date = new Date()): NavItem[] {
   return mainNav.filter((item) => isAvailable(item, now));
 }
 
+/** "Mehr" ohne Eintraege ausserhalb ihrer Zeit (Adventskalender). */
+export function buildMoreNav(now: Date = new Date()): NavItem[] {
+  return moreNav.filter((item) => isAvailable(item, now));
+}
+
 /** Alle Seiten fuer Suche und 404, ohne abgeschaltete und ausserhalb ihrer Zeit. */
 export function buildPageIndex(now: Date = new Date()): NavItem[] {
   return sitePages.filter((item) => isAvailable(item, now));
@@ -297,6 +305,7 @@ function isAvailable(item: NavItem, now: Date): boolean {
   if (item.feature && !features[item.feature]) return false;
   if (!item.seasonal) return true;
   if (item.href === "/radioaid") return getRadioAidSchedule(now).showInNav;
+  if (item.href === "/advent") return isChristmasSeason(now);
   return true;
 }
 

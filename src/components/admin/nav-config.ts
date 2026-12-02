@@ -1,6 +1,7 @@
 import type { Resource } from "@/lib/session";
 import {
   DashboardIcon,
+  GiftIcon,
   NewsIcon,
   TagIcon,
   EventsIcon,
@@ -57,6 +58,7 @@ export function adminNav(scheduleOn: boolean): AdminNavGroup[] {
         { href: "/admin/timeline", label: "Zeitleiste", icon: ClockIcon, needs: { resource: "timeline", actions: ["update"] } },
         { href: "/admin/media", label: "Medien", icon: ImageIcon, needs: { resource: "media", actions: ["upload"] } },
         { href: "/admin/gruesse", label: "Grüße", icon: SendIcon, needs: { resource: "greeting", actions: ["moderate"] } },
+        { href: "/admin/advent", label: "Adventskalender", icon: GiftIcon, needs: { resource: "article", actions: ["update"] } },
         { href: "/admin/ideen", label: "Highlights", icon: IdeaIcon, needs: { resource: "article", actions: ["publish"] } },
         { href: "/admin/markdown", label: "Textformat", icon: EditIcon, needs: { resource: "article", actions: ["update"] } },
       ],

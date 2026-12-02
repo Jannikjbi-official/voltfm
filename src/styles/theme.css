@@ -22,6 +22,9 @@
     --volt-deep: #e6b800;
     --graphite: #141518;
     --led: #ff3b1f;
+    /* Lichterkette im Dezember (src/components/layout/fairy-lights.tsx). */
+    --bulb-green: #2fbf5b;
+    --bulb-blue: #3a9bff;
 
     /* Alte Namen, die viele Bausteine noch benutzen. */
     --ink: var(--graphite);
@@ -167,6 +170,8 @@
   --color-volt-deep: var(--volt-deep);
   --color-paper: var(--paper);
   --color-led: var(--led);
+  --color-bulb-green: var(--bulb-green);
+  --color-bulb-blue: var(--bulb-blue);
   --color-accent-text: var(--accent-text);
   --color-display: var(--display);
   --color-display-foreground: var(--display-foreground);

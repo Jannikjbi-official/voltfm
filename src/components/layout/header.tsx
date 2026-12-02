@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button, Drawer, cn } from "@heroui/react";
 import { ButtonLink } from "@/components/common/button-link";
-import { moreNav, secondaryNav, type NavItem } from "@/lib/site";
+import { secondaryNav, type NavItem } from "@/lib/site";
+import { FairyLights } from "./fairy-lights";
 import type { AccountAvatar } from "@/services/content/account";
 import {
   Icon,
@@ -22,6 +23,7 @@ import {
   HelpIcon,
   DiscordIcon,
   GreetingIcon,
+  GiftIcon,
   type IconDefinition,
 } from "@/lib/icons";
 import { Logo } from "./logo";
@@ -43,7 +45,19 @@ import { AccountMenu } from "./account-menu";
  *
  * Am Handy oeffnet der Menue-Knopf einen HeroUI-Drawer von rechts.
  */
-export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvatar }) {
+export function Header({
+  nav,
+  more,
+  festive = false,
+  account,
+}: {
+  nav: NavItem[];
+  /** "Mehr", schon um Eintraege ausserhalb ihrer Zeit gekuerzt (`buildMoreNav`). */
+  more: NavItem[];
+  /** Lichterkette an der Unterkante, 1. Dezember bis 6. Januar. */
+  festive?: boolean;
+  account: AccountAvatar;
+}) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -53,6 +67,7 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-surface shadow-[var(--surface-shadow)]">
+      {festive && <FairyLights />}
       <div className="shell flex h-[var(--header-height)] items-center gap-4 lg:gap-6">
         <Logo />
 
@@ -65,7 +80,7 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
               </li>
             ))}
             <li>
-              <MoreMenu isActive={isActive} />
+              <MoreMenu items={more} isActive={isActive} />
             </li>
           </ul>
         </nav>
@@ -124,7 +139,7 @@ export function Header({ nav, account }: { nav: NavItem[]; account: AccountAvata
               <nav aria-label="Mehr">
                 <h2 className="font-meta text-muted">mehr</h2>
                 <ul className="mt-2 grid grid-cols-1 gap-1 min-[420px]:grid-cols-2">
-                  {moreNav.map((item) => (
+                  {more.map((item) => (
                     <li key={item.href}>
                       <MoreLink item={item} active={isActive(item)} onNavigate={() => setMobileOpen(false)} />
                     </li>
@@ -265,6 +280,7 @@ const MORE_ICONS: Record<string, IconDefinition> = {
   "/bot": BotIcon,
   "/overlay": StreamIcon,
   "/gruesse": GreetingIcon,
+  "/advent": GiftIcon,
 };
 
 function moreIcon(item: NavItem): IconDefinition {
@@ -278,13 +294,13 @@ function moreIcon(item: NavItem): IconDefinition {
  * eines Menues mit Pfeiltasten — es sind normale Links, und die soll man
  * mit Tab erreichen. Schliesst mit Escape, Klick daneben und beim Navigieren.
  */
-function MoreMenu({ isActive }: { isActive: (item: NavItem) => boolean }) {
+function MoreMenu({ items, isActive }: { items: NavItem[]; isActive: (item: NavItem) => boolean }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const panelId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const anyActive = moreNav.some(isActive);
+  const anyActive = items.some(isActive);
 
   // Beim Seitenwechsel zu — nicht synchron im Effekt setzen.
   useEffect(() => {
@@ -347,7 +363,7 @@ function MoreMenu({ isActive }: { isActive: (item: NavItem) => boolean }) {
         className="surface-card absolute top-[calc(100%+0.75rem)] right-0 w-[36rem] rounded-[var(--radius)] p-2 shadow-[var(--overlay-shadow)]"
       >
         <ul className="grid grid-cols-2 gap-1">
-          {moreNav.map((item) => (
+          {items.map((item) => (
             <li key={item.href}>
               <MoreLink item={item} active={isActive(item)} onNavigate={() => setOpen(false)} />
             </li>

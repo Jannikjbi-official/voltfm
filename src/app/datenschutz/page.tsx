@@ -280,6 +280,12 @@ export default function DatenschutzPage() {
                   Unter der Playlist kannst du das jederzeit zurücknehmen.
                 </li>
                 <li>
+                  <strong>voltfm-advent-&lt;Jahr&gt;</strong> — nur wenn du im{" "}
+                  <a href="/advent">Adventskalender</a> eine Tür öffnest: merkt sich im
+                  Speicher deines Browsers, welche Türen du schon aufgemacht hast. Der
+                  Eintrag verlässt deinen Browser nicht.
+                </li>
+                <li>
                   <strong>Sitzungs-Cookies</strong> — nur wenn du dich anmeldest, zur
                   Aufrechterhaltung deiner Sitzung. Diese sind technisch notwendig
                   (Art. 6 Abs. 1 lit. f DSGVO bzw. § 25 Abs. 2 Nr. 2 TDDDG).

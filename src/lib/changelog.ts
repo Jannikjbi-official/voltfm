@@ -14,6 +14,14 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-02",
+    title: "Adventskalender",
+    items: [
+      "Neu: der Adventskalender. Bis Heiligabend geht jeden Tag um Mitternacht eine Tür auf.",
+      "Bis zum 6. Januar hängt eine Lichterkette an der Kopfzeile. Wer in den Einstellungen weniger Bewegung gewählt hat, sieht sie ohne Blinken.",
+    ],
+  },
+  {
     date: "2026-11-29",
     title: "Grüße, RSS und Häufige Fragen",
     items: [

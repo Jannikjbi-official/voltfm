@@ -397,3 +397,18 @@ export interface Greeting {
   reviewedAt?: Date;
   reviewedBy?: string;
 }
+
+/** Eine Tuer im Adventskalender (/advent), gepflegt unter Admin → Adventskalender. */
+export interface AdventDoor {
+  _id?: ObjectId;
+  /** 1 bis 24, eindeutig. */
+  day: number;
+  title: string;
+  /** Reiner Text, wird nicht als HTML ausgegeben. */
+  text: string;
+  /** Eigene Seite (`/charts`) oder https-Adresse. */
+  href?: string;
+  linkLabel?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}

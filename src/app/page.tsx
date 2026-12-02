@@ -19,6 +19,8 @@ import { radioaid, getRadioAidSchedule } from "@/lib/radioaid";
 import { site } from "@/lib/site";
 import { MitmachenWidget } from "@/components/common/mitmachen-widget";
 import { GreetingsTicker } from "@/components/home/greetings-ticker";
+import { AdventTeaser } from "@/components/home/advent-teaser";
+import { getAdventState } from "@/lib/advent";
 import { Icon, CheckIcon, DiscordIcon } from "@/lib/icons";
 
 export const metadata: Metadata = {
@@ -44,6 +46,7 @@ export default async function HomePage() {
   const gridArticles = latest.filter((a) => a.slug !== featured?.slug).slice(0, 3);
 
   const today = new Date().getDay();
+  const advent = getAdventState();
   const aid = getRadioAidSchedule();
   const todaySlots = groupByWeekday(schedule).find((d) => d.weekday === today)?.slots ?? [];
 
@@ -64,6 +67,13 @@ export default async function HomePage() {
       )}
 
       <CoverStage heading={site.tagline} />
+
+      {/* Adventskalender, 1. Dezember bis 6. Januar. */}
+      {advent.phase !== "off" && (
+        <section className="shell pt-2" aria-label="Adventskalender">
+          <AdventTeaser after={advent.phase === "after"} />
+        </section>
+      )}
 
       {/* Hoerer-Gruesse als Laufband direkt unter der Buehne. */}
       <section className="shell pt-2" aria-label="Grüße von Hörern">
