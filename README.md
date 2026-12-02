@@ -17,7 +17,7 @@ Freigabe wird `dev` per Pull Request nach `main` gemerged.
 | ------------- | ----------------------------------------------------------- |
 | Framework     | Next.js 16 (App Router, Turbopack), React 19, TypeScript     |
 | UI            | [HeroUI v3](https://heroui.com/) (React Aria), Tailwind CSS 4 |
-| Icons         | Font Awesome                                                 |
+| Icons         | Remix Icon (`@remixicon/react`), zentral in `src/lib/icons.tsx` |
 | Datenbank     | MongoDB                                                      |
 | Auth          | Better Auth (Admin, Username, Discord, Passkey)              |
 | Uploads       | UploadThing                                                  |

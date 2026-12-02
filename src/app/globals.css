@@ -296,3 +296,11 @@
     opacity: 0.35;
   }
 }
+
+/* Remix Icon (src/lib/icons.tsx): 1.2em, weil die Symbole im Raster mehr
+   Rand lassen als die alten Font-Awesome-Glyphen; mittig zur Schrift. */
+.vfm-icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.225em;
+}
