@@ -1192,6 +1192,16 @@ const MIGRATIONS: Migration[] = [
       return `${added} Einträge angelegt`;
     },
   },
+  {
+    /* Song wuenschen fliegt aus dem Adventskalender — wuenschen kann man
+       ohnehin jederzeit (Entscheidung des Betreibers, 2.12.2026). Entfernt
+       wird jeder Eintrag, der auf /wunsch verlinkt. */
+    name: "036-adventskalender-ohne-wunsch",
+    run: async (db) => {
+      const result = await db.collection("adventItems").deleteMany({ href: "/wunsch" });
+      return `${result.deletedCount} Einträge entfernt`;
+    },
+  },
 ];
 
 /* --- Der Lauf ------------------------------------------------------------- */

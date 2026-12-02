@@ -317,12 +317,6 @@ export const DEFAULT_ADVENT_ITEMS: AdventItem[] = [
 
   /* --- Mitmachen bei VoltFM --- */
   {
-    title: "Dein Weihnachtssong",
-    text: "Welcher Song gehört für dich zu Weihnachten dazu? Wünsch ihn dir, dann hören ihn alle mit.",
-    href: "/wunsch",
-    linkLabel: "Song wünschen",
-  },
-  {
     title: "Grüß jemanden",
     text: "Denk an jemanden, der gerade mithört, und schick einen Gruß. Nach der Freigabe läuft er über die Startseite.",
     href: "/gruesse",
