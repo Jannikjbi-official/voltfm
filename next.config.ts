@@ -9,6 +9,9 @@ import { isPreviewDeploy } from "./src/lib/deploy";
 const isIndexable = !isPreviewDeploy();
 
 const nextConfig: NextConfig = {
+  // Kleines Image: .next/standalone enthält nur, was die Seite zur Laufzeit braucht (siehe Dockerfile).
+  output: "standalone",
+
   images: {
     /**
      * Every external image host VoltFM renders. Next.js refuses to optimise a

@@ -17,10 +17,19 @@ RUN for v in NEXT_PUBLIC_RADIO_STATION NEXT_PUBLIC_RADIO_STREAM_URL NEXT_PUBLIC_
       eval "[ -n \"\$$v\" ] || unset $v"; done; \
     npm run build
 
+# Wartungs-Skripte (migrate, make-admin, seed …) als fertige Einzeldateien, damit das End-Image
+# weder tsx noch alle node_modules braucht. Aufruf im Container: node tools/migrate.mjs
+RUN ./node_modules/.bin/esbuild scripts/migrate.mts scripts/make-admin.mts scripts/seed.mts scripts/seed-categories.mts       scripts/seed-relaunch.mts scripts/hosts-status.mts scripts/artikel.mts       --bundle --platform=node --target=node22 --format=esm --outdir=tools --out-extension:.js=.mjs       --banner:js="import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);"       --external:kerberos --external:@mongodb-js/zstd --external:@aws-sdk/credential-providers --external:gcp-metadata       --external:snappy --external:socks --external:aws4 --external:mongodb-client-encryption --log-level=warning
+
+# Laufzeit: nur .next/standalone (server.js + die wirklich gebrauchten Pakete), statische Dateien und die Skripte.
+# Klein halten – Ziel unter 1 GB (vorher 2,3 GB mit allen node_modules).
 FROM node:22-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-# full node_modules on purpose: the maintenance scripts (seed, make-admin) run with tsx inside the container
-COPY --from=build /app ./
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+COPY --from=build --chown=node:node /app/public ./public
+COPY --from=build --chown=node:node /app/tools ./tools
+USER node
 EXPOSE 3000
-CMD ["npm", "start"]
+CMD ["node", "server.js"]
