@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useId } from "react";
+import { isChristmasDecorPaused } from "@/lib/show-break";
 
 /*
  * Die Formen stammen unveraendert aus public/logo/voltfm-play-logo-*.svg. Sie
@@ -94,7 +95,7 @@ function SantaHat({ compact }: { compact: boolean }) {
  */
 /** Ob die Muetze gerade dran ist. Eigene Funktion, damit der Render rein bleibt. */
 function santaHatActive(): boolean {
-  return Date.now() < SANTA_HAT_UNTIL;
+  return Date.now() < SANTA_HAT_UNTIL && !isChristmasDecorPaused();
 }
 
 export function Logo({ compact = false }: { compact?: boolean }) {
