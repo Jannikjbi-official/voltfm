@@ -21,6 +21,8 @@ const LIVE_PING = env("LIVE_PING_ROLE_ID");
 /** /ankuendigung: wer darf, wohin standardmäßig, welche Ping-Rollen zur Auswahl stehen ({"Name":"<rollen-id>"}). */
 const ANNOUNCE_ROLES = env("ANNOUNCE_ROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
 const ANNOUNCE_CHANNEL = env("ANNOUNCE_CHANNEL_ID");
+/** Hierhin postet /ankuendigung nie, z. B. #sender-news: Dort kommen nur die Beiträge der Website. */
+const ANNOUNCE_BLOCKED = env("ANNOUNCE_BLOCKED_CHANNEL_IDS").split(",").map((c) => c.trim()).filter(Boolean);
 let ANNOUNCE_PINGS = {};
 try { ANNOUNCE_PINGS = JSON.parse(process.env.ANNOUNCE_PINGS || "{}"); } catch { console.warn("ANNOUNCE_PINGS ist kein gültiges JSON"); }
 /** Unter jeden Beitrag in diesen Kanälen setzt der Bot diese Reaktionen. Eigene Server-Emojis als „name:id“. */
@@ -266,7 +268,7 @@ const ANNOUNCE_COMMAND = {
         ...Object.entries(ANNOUNCE_PINGS).slice(0, 23).map(([name, id]) => ({ name, value: String(id) })),
         { name: "@everyone", value: "everyone" },
       ] },
-    { type: 7, name: "kanal", description: "Wohin (Standard: Ankündigungen)", required: false,
+    { type: 7, name: "kanal", description: "Wohin (leer lassen = #ankündigungen)", required: false,
       channel_types: [ChannelType.GuildText, ChannelType.GuildAnnouncement] },
   ],
 };
@@ -305,6 +307,9 @@ async function handleAnnounceCommand(interaction) {
   if (!mayAnnounce(interaction)) return reply("Ankündigungen posten kann nur die Leitung.");
   const channelId = interaction.options.getChannel("kanal")?.id ?? ANNOUNCE_CHANNEL;
   if (!channelId) return reply("Bitte wähl einen Kanal aus.");
+  if (ANNOUNCE_BLOCKED.includes(channelId)) {
+    return reply(`In <#${channelId}> kommen nur die Beiträge der Website, automatisch. Lass den Kanal leer, dann geht es nach <#${ANNOUNCE_CHANNEL}>.`);
+  }
   const ping = interaction.options.getString("ping") ?? "none";
   const modal = new ModalBuilder()
     .setCustomId(`ankuendigung:${channelId}:${ping}`)
@@ -329,7 +334,7 @@ async function handleAnnounceSubmit(interaction) {
   }
   try {
     const channel = await client.channels.fetch(channelId);
-    if (channel?.guildId !== GUILD || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(channel.type)) {
+    if (channel?.guildId !== GUILD || ANNOUNCE_BLOCKED.includes(channelId) || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(channel.type)) {
       return await interaction.editReply("In diesen Kanal kann ich keine Ankündigung posten.");
     }
     const title = interaction.fields.getTextInputValue("titel").trim();

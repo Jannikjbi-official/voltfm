@@ -75,6 +75,8 @@ services:
       # Standardkanal „📣┃ankündigungen“; zur Auswahl stehen diese Ping-Rollen, dazu „Niemand“ und @everyone.
       ANNOUNCE_ROLE_IDS: "1574526410138329220,1574526411278917832,1574526412805640253"
       ANNOUNCE_CHANNEL_ID: "1574526492585631947"
+      # „📰┃sender-news“ bleibt den automatischen Beiträgen der Website vorbehalten
+      ANNOUNCE_BLOCKED_CHANNEL_IDS: "1574526493931864064"
       ANNOUNCE_PINGS: '{"News-Ping":"1574526444225175623","Live-Ping":"1574526446288900176","Event-Ping":"1574526447328960722","Update-Ping":"1574528333839073490"}'
       # Reaktionen unter jedem Beitrag in „📰┃sender-news“ und „📣┃ankündigungen“
       REACT_CHANNEL_IDS: "1574526493931864064,1574526492585631947"
