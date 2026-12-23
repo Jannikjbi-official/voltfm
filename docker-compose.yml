@@ -53,8 +53,7 @@ services:
     depends_on: [voltfm]
     restart: unless-stopped
 
-  # Bot „VoltFM Zentrale“ (Code in ./discord-bot): spielt das Radio im Sprachkanal „📻┃Radio hören“,
-  # zeigt den laufenden Song als Status und gibt jedem Mitglied die Rolle 🎧 Hörer.
+  # Bot „VoltFM Zentrale“ (Code in ./discord-bot): zeigt den laufenden Song als Status und gibt jedem Mitglied die Rolle 🎧 Hörer.
   zentrale:
     build: ./discord-bot
     image: voltfm-zentrale
@@ -62,7 +61,8 @@ services:
     environment:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       GUILD_ID: "1549922141003190324"
-      VOICE_CHANNEL_ID: "1574526526190260244"
+      # Leer = der Bot geht in keinen Sprachkanal. „📻┃Radio hören“ war 1574526526190260244.
+      VOICE_CHANNEL_ID: ""
       AUTOROLE_IDS: "1575651699534594122"
       # Dustin bekommt beim Beitritt 👑 Founder
       USER_ROLES: '{"513032712240627733":["1574526410138329220"]}'
