@@ -39,6 +39,8 @@ export const site = {
   discordUrl: process.env.NEXT_PUBLIC_DISCORD_URL ?? "https://discord.com/invite/2wCxEHJ6VZ",
   /** Hier kuendigt der Bot neue Beitraege an (src/services/discord/news.ts). */
   discordNewsChannelId: process.env.DISCORD_NEWS_CHANNEL_ID ?? "1570831941182161056",
+  /** Hierhin schickt der Bot freigegebene Gruesse (src/services/discord/greetings.ts). */
+  discordGreetingsChannelId: process.env.DISCORD_GREETINGS_CHANNEL_ID ?? "1585105009144504430",
   /** Ideen, Feedback und Bugs sammelt das Portal, nicht diese Seite. */
   ideasUrl: "https://portal.voltfm.xyz/ideen",
   /** Nur verlinkt, nichts eingebettet — es laedt also nichts von Meta. */

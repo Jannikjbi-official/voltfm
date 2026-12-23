@@ -16,6 +16,7 @@ import { getRadioSnapshot } from "@/services/radio";
 import { getAccountAvatar } from "@/services/content/account";
 import { getStreamUrl } from "@/services/radio/stream";
 import { announceDueArticles } from "@/services/discord/news";
+import { postDueGreetings } from "@/services/discord/greetings";
 import { buildMainNav, buildMoreNav, site } from "@/lib/site";
 import { isChristmasSeason } from "@/lib/advent";
 import { isChristmasDecorPaused } from "@/lib/show-break";
@@ -104,6 +105,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
      einmal pro Minute. So gehen auch Beitraege mit spaeterem Datum raus,
      sobald sie live sind, ohne dass es dafuer einen Cronjob braucht. */
   after(() => announceDueArticles());
+  /* Dasselbe fuer freigegebene Gruesse, die noch nicht im Discord stehen. */
+  after(() => postDueGreetings());
 
   return (
     /* HeroUI liest beides: die Klasse und data-theme. Beides kommt aus dem

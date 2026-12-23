@@ -341,7 +341,10 @@ export default function DatenschutzPage() {
                 Kennung deines Kontos und den Zeitpunkt; nach unserer Prüfung außerdem, wer ihn
                 freigegeben oder abgelehnt hat. Öffentlich sichtbar sind nur Text, Name und
                 Zeitpunkt, und erst nach Freigabe: auf der Seite Grüße und für zwei Wochen im
-                Laufband der Startseite. Die Kennung deines Kontos zeigen wir nie; sie dient
+                Laufband der Startseite. Freigegebene Grüße schickt unser Bot außerdem mit Text,
+                Name und Zeitpunkt in einen Kanal unseres Discord-Servers (Anbieter: Discord
+                Netherlands B.V.); wird der Gruß bei uns gelöscht, löschen wir auch diese
+                Nachricht. Die Kennung deines Kontos zeigen wir nie; sie dient
                 dazu, Missbrauch zu verhindern und dir deine eigenen Grüße anzuzeigen. Du kannst
                 jeden deiner Grüße dort jederzeit selbst löschen, freigegebene eingeschlossen.
                 Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (du nutzt eine Funktion unserer
@@ -426,7 +429,7 @@ export default function DatenschutzPage() {
                   </tr>
                   <tr>
                     <td>Discord Netherlands B.V.</td>
-                    <td>Anmeldung mit Discord, Profilbilder, Highlights</td>
+                    <td>Anmeldung mit Discord, Profilbilder, Highlights, freigegebene Grüße</td>
                     <td>Niederlande</td>
                   </tr>
                   <tr>

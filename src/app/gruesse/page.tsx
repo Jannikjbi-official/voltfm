@@ -40,7 +40,7 @@ export default async function GreetingsPage() {
     <>
       <PageHeader
         title="Grüße"
-        description="Ein Gruß an alle, die gerade mithören. Freigegebene Grüße laufen eine Weile auf der Startseite."
+        description="Ein Gruß an alle, die gerade mithören. Freigegebene Grüße laufen eine Weile auf der Startseite und stehen in unserem Discord."
         breadcrumbs={[
           { href: "/", label: "Start" },
           { href: "/gruesse", label: "Grüße" },

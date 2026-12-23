@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { ObjectId } from "mongodb";
 
 import { greetings } from "@/db/collections";
 import { assertAdmin, assertCan, AuthorizationError } from "@/lib/session";
 import type { SessionUser } from "@/lib/auth";
+import { postDueGreetings, removeGreetingMessage } from "@/services/discord/greetings";
 
 /** Freigeben darf nur, wer moderieren darf — geprueft auf dem Server. */
 async function moderator(): Promise<SessionUser | null> {
@@ -29,9 +31,17 @@ async function setStatus(formData: FormData, status: "approved" | "rejected"): P
   const id = String(formData.get("id") ?? "");
   if (!user || !ObjectId.isValid(id)) return;
   const extra = user as SessionUser & { username?: string | null };
-  await greetings().updateOne(
+  const before = await greetings().findOneAndUpdate(
     { _id: new ObjectId(id) },
-    { $set: { status, reviewedAt: new Date(), reviewedBy: user.name || extra.username || user.id } },
+    {
+      $set: { status, reviewedAt: new Date(), reviewedBy: user.name || extra.username || user.id },
+      // Abgelehnt: Die Nachricht im Discord geht weg, ein spaeteres Freigeben schickt sie neu.
+      ...(status === "rejected" ? { $unset: { discordPostedAt: "", discordMessageId: "" } } : {}),
+    },
+    { returnDocument: "before" },
+  );
+  after(() =>
+    status === "approved" ? postDueGreetings({ force: true }) : removeGreetingMessage(before?.discordMessageId),
   );
   revalidate();
 }
@@ -48,6 +58,7 @@ export async function deleteGreeting(formData: FormData): Promise<void> {
   const user = await moderator();
   const id = String(formData.get("id") ?? "");
   if (!user || !ObjectId.isValid(id)) return;
-  await greetings().deleteOne({ _id: new ObjectId(id) });
+  const deleted = await greetings().findOneAndDelete({ _id: new ObjectId(id) });
+  after(() => removeGreetingMessage(deleted?.discordMessageId));
   revalidate();
 }

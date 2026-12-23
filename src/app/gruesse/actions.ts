@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { ObjectId } from "mongodb";
 import { z } from "zod";
 
 import { greetings } from "@/db/collections";
 import { getCurrentUser } from "@/lib/session";
+import { removeGreetingMessage } from "@/services/discord/greetings";
 import {
   GREETING_COOLDOWN_MS,
   GREETING_NAME_MAX,
@@ -93,8 +95,9 @@ export async function deleteOwnGreeting(formData: FormData): Promise<void> {
   const id = String(formData.get("id") ?? "");
   if (!user || !ObjectId.isValid(id)) return;
 
-  const result = await greetings().deleteOne({ _id: new ObjectId(id), userId: user.id });
-  if (result.deletedCount) {
+  const deleted = await greetings().findOneAndDelete({ _id: new ObjectId(id), userId: user.id });
+  if (deleted) {
+    after(() => removeGreetingMessage(deleted.discordMessageId));
     revalidatePath("/gruesse");
     revalidatePath("/");
     revalidatePath("/admin/gruesse");
