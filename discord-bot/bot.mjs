@@ -175,7 +175,7 @@ const LIVE_COMMAND = {
   options: [{ type: 3, name: "thema", description: "Worum geht es in deiner Sendung? (optional)", required: false, max_length: 150 }],
 };
 
-function liveCard(userId, topic) {
+function liveCard(userId, topic, avatarUrl) {
   const lines = [
     "## 🔴 Jetzt live on air",
     `<@${userId}> moderiert gerade bei VoltFM.`,
@@ -191,7 +191,10 @@ function liveCard(userId, topic) {
       {
         type: 17, accent_color: 0xffd60a,
         components: [
-          { type: 10, content: lines.join("\n") },
+          // Mit Profilbild als Vorschaubild rechts daneben; ohne Bild nur der Text.
+          avatarUrl
+            ? { type: 9, components: [{ type: 10, content: lines.join("\n") }], accessory: { type: 11, media: { url: avatarUrl } } }
+            : { type: 10, content: lines.join("\n") },
           { type: 1, components: [
             { type: 2, style: 5, label: "Jetzt reinhören", emoji: { name: "📻" }, url: `https://lautstation.de/?station=${STATION}` },
             { type: 2, style: 5, label: "voltfm.xyz", emoji: { name: "🎧" }, url: "https://voltfm.xyz/radio" },
@@ -221,7 +224,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
     }
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     const topic = interaction.options.getString("thema")?.trim() || null;
-    await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: liveCard(interaction.user.id, topic) });
+    // Server-Profilbild, falls gesetzt, sonst das normale Discord-Profilbild.
+    const avatar = (interaction.member?.displayAvatarURL?.() ? interaction.member : interaction.user)
+      .displayAvatarURL({ extension: "png", size: 256 });
+    await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: liveCard(interaction.user.id, topic, avatar) });
     lastLive.set(interaction.user.id, Date.now());
     log(`[live] ${interaction.user.tag} ist on air${topic ? `: ${topic}` : ""}`);
     await interaction.editReply(`Angekündigt in <#${LIVE_CHANNEL}>. Viel Spaß in der Sendung.`);
