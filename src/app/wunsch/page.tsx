@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 /**
  * Songwuensche nimmt nicht diese Seite an, sondern das Portal
- * (`site.portalUrl`). Hier steht nur der Weg dorthin — kein eigenes Formular.
+ * (`site.songRequestUrl`). Hier steht nur der Weg dorthin — kein eigenes Formular.
  */
 export default function WunschPage() {
   const portalHost = new URL(site.portalUrl).host;
@@ -47,13 +47,13 @@ export default function WunschPage() {
             </p>
             <p className="font-dot text-xl break-all text-volt sm:text-2xl">{portalHost}</p>
             <a
-              href={site.portalUrl}
+              href={site.songRequestUrl}
               target="_blank"
               rel="noreferrer noopener"
               className="key inline-flex items-center gap-3 rounded-[var(--radius)] bg-volt px-6 py-4 font-wide text-lg font-bold text-graphite sm:px-8 sm:py-5 sm:text-xl"
             >
               <Icon icon={MusicIcon} />
-              Zum Portal
+              Song wünschen
               <Icon icon={ExternalLinkIcon} className="text-[0.75em]" />
               <span className="sr-only"> (öffnet einen neuen Tab)</span>
             </a>

@@ -77,6 +77,8 @@ export const site = {
    */
   portalUrl: "https://portal.voltfm.xyz/",
   applyUrl: "https://portal.voltfm.xyz/",
+  /** Songwuensche: das Formular im Portal, nicht dessen Startseite. */
+  songRequestUrl: "https://portal.voltfm.xyz/ideen?art=song",
   /** laut.fm station slug — drives every metadata endpoint. */
   station: stationSlug(process.env.NEXT_PUBLIC_RADIO_STATION),
 } as const;

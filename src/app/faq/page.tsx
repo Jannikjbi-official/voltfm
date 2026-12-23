@@ -70,7 +70,7 @@ const FAQ: { question: string; answer: React.ReactNode }[] = [
     answer: (
       <>
         Ja, über das{" "}
-        <a href={site.portalUrl} target="_blank" rel="noreferrer noopener">
+        <a href={site.songRequestUrl} target="_blank" rel="noreferrer noopener">
           VoltFM-Portal
         </a>
         . Solange wir über {radio.providerName} senden, läuft ein Wunsch nicht sofort, sondern kommt in

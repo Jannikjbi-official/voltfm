@@ -18,6 +18,7 @@ import { getStreamUrl } from "@/services/radio/stream";
 import { announceDueArticles } from "@/services/discord/news";
 import { buildMainNav, buildMoreNav, site } from "@/lib/site";
 import { isChristmasSeason } from "@/lib/advent";
+import { isChristmasDecorPaused } from "@/lib/show-break";
 import { MitmachenScript } from "@/components/common/mitmachen-script";
 
 /* Vier Schriften, alle von next/font beim Build abgelegt und von der eigenen
@@ -114,7 +115,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <RadioPlayerProvider streamUrl={getStreamUrl()} initialSnapshot={snapshot}>
               {/* Im Admin ohne Kopfzeile, Footer und Player — siehe SiteChrome. */}
               <SiteChrome
-                header={<Header nav={buildMainNav()} more={buildMoreNav()} festive={isChristmasSeason()} account={account} />}
+                header={<Header nav={buildMainNav()} more={buildMoreNav()} festive={isChristmasSeason() && !isChristmasDecorPaused()} account={account} />}
                 footer={<Footer />}
                 player={<StickyPlayer />}
               >
