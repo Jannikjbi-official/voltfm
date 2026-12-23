@@ -71,6 +71,8 @@ services:
       LIVE_CHANNEL_ID: "1574526502827987115"
       LIVE_ROLE_IDS: "1574526410138329220,1574526411278917832,1574526412805640253,1574526415821340683"
       LIVE_PING_ROLE_ID: "1574526446288900176"
+      # Vorschläge fürs Thema bei /live (eigener Text geht trotzdem)
+      LIVE_TOPICS: "Weihnachts-Special,Charts,Deutschrap,Pop,EDM,Wunschsendung,Talk,Throwback,Neuheiten,Chill,Party,Gaming-Abend"
       # /ankuendigung: Ankündigung als Karte, erlaubt für Founder, Co-Founder und Senderleitung (und Admins).
       # Standardkanal „📣┃ankündigungen“; zur Auswahl stehen diese Ping-Rollen, dazu „Niemand“ und @everyone.
       ANNOUNCE_ROLE_IDS: "1574526410138329220,1574526411278917832,1574526412805640253"

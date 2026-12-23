@@ -183,16 +183,21 @@ const lastLive = new Map();
 /** Wie md, und dazu keine Erwähnungen aus dem Text der Moderatoren. */
 const plain = (t) => md(t).replace(/[<@:]/g, "\\$&");
 
-const TOPIC_OPTION = { type: 3, name: "thema", description: "Worum geht es in deiner Sendung? (optional)", required: false, max_length: 150 };
+// Thema: Vorschläge zum Aufklappen (Autovervollständigung), eigener Text geht trotzdem.
+const TOPIC_OPTION = { type: 3, name: "thema", description: "Worum geht es? Vorschlag wählen oder selbst tippen", required: false, max_length: 150, autocomplete: true };
+const LIVE_TOPICS = env("LIVE_TOPICS", "Weihnachts-Special,Charts,Deutschrap,Pop,EDM,Wunschsendung,Talk,Throwback,Neuheiten,Chill,Party,Gaming-Abend")
+  .split(",").map((t) => t.trim()).filter(Boolean);
+const PERSON_OPTION = { type: 6, name: "person", description: "Wer moderiert (leer lassen = du)", required: false };
 const LIVE_COMMAND = {
   name: "live",
   description: "Deine Sendung bei VoltFM: start, planen oder ende – den Rest macht der Bot",
   options: [
-    { type: 1, name: "start", description: "Du bist jetzt on air: Der Bot kündigt dich an", options: [TOPIC_OPTION] },
-    { type: 1, name: "ende", description: "Deine Sendung ist vorbei: die Live-Karte wird zu „Sendung vorbei“" },
+    { type: 1, name: "start", description: "Jetzt on air: Der Bot kündigt die Sendung an", options: [PERSON_OPTION, TOPIC_OPTION] },
+    { type: 1, name: "ende", description: "Sendung vorbei: Die Live-Karte wird zu „Sendung vorbei“", options: [PERSON_OPTION] },
     { type: 1, name: "planen", description: "Eine Sendung ankündigen, mit Event im Discord", options: [
       { type: 3, name: "datum", description: "Tag, z. B. 27.12. oder 27.12.2026", required: true, max_length: 10 },
       { type: 3, name: "uhrzeit", description: "Beginn in Senderzeit, z. B. 20:00", required: true, max_length: 5 },
+      PERSON_OPTION,
       { type: 4, name: "dauer", description: "Wie viele Stunden (Standard: 2)", required: false, min_value: 1, max_value: 12 },
       TOPIC_OPTION,
     ] },
@@ -313,51 +318,66 @@ async function moveEvent(messages, userId, toStatus) {
   return false;
 }
 
-function avatarOf(interaction) {
-  // Server-Profilbild, falls gesetzt, sonst das normale Discord-Profilbild.
-  return (interaction.member?.displayAvatarURL?.() ? interaction.member : interaction.user)
-    .displayAvatarURL({ extension: "png", size: 512 });
+/** Wer moderiert: die gewählte Person, sonst wer den Befehl schreibt. */
+function hostOf(interaction) {
+  const user = interaction.options.getUser("person") ?? interaction.user;
+  const member = interaction.options.getMember("person") ?? (user.id === interaction.user.id ? interaction.member : null);
+  const self = user.id === interaction.user.id;
+  return {
+    user, self,
+    name: member?.displayName ?? member?.nick ?? user.globalName ?? user.username,
+    // Server-Profilbild, falls gesetzt, sonst das normale Discord-Profilbild.
+    avatar: (typeof member?.displayAvatarURL === "function" ? member : user).displayAvatarURL({ extension: "png", size: 512 }),
+    /** Für die Antworten: „du“ oder die Erwähnung der Person. */
+    who: self ? "du" : `<@${user.id}>`,
+  };
 }
 
 async function liveNow(interaction, reply) {
-  const since = Date.now() - (lastLive.get(interaction.user.id) ?? 0);
+  const host = hostOf(interaction);
+  if (host.user.bot) return reply("Bots moderieren bei uns nicht.");
+  const since = Date.now() - (lastLive.get(host.user.id) ?? 0);
   if (since < LIVE_COOLDOWN_MS) {
-    return reply(`Du hast dich gerade schon eingetragen. Wieder möglich in ${Math.ceil((LIVE_COOLDOWN_MS - since) / 60000)} Minuten, oder vorher mit /live ende.`);
+    return reply(`${host.self ? "Du bist" : `${host.who} ist`} gerade schon eingetragen. Wieder möglich in ${Math.ceil((LIVE_COOLDOWN_MS - since) / 60000)} Minuten, oder vorher mit /live ende.`);
   }
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const topic = interaction.options.getString("thema")?.trim() || null;
   const song = await nowPlaying().catch(() => null);
-  await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: liveCard(interaction.user.id, topic, avatarOf(interaction), song) });
-  lastLive.set(interaction.user.id, Date.now());
-  log(`[live] ${interaction.user.tag} ist on air${topic ? `: ${topic}` : ""}`);
-  const started = await moveEvent(await ownLiveMessages().catch(() => []), interaction.user.id, 2);
-  await interaction.editReply(`Angekündigt in <#${LIVE_CHANNEL}>${started ? ", dein geplantes Event läuft jetzt" : ""}. Viel Spaß in der Sendung.`);
+  await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: liveCard(host.user.id, topic, host.avatar, song) });
+  lastLive.set(host.user.id, Date.now());
+  log(`[live] ${host.user.tag} ist on air${host.self ? "" : ` (eingetragen von ${interaction.user.tag})`}${topic ? `: ${topic}` : ""}`);
+  const started = await moveEvent(await ownLiveMessages().catch(() => []), host.user.id, 2);
+  await interaction.editReply(`Angekündigt in <#${LIVE_CHANNEL}>${host.self ? "" : ` für ${host.who}`}${started ? ", das geplante Event läuft jetzt" : ""}. Viel Spaß in der Sendung.`);
 }
 
 async function liveEnd(interaction) {
+  const host = hostOf(interaction);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const messages = await ownLiveMessages();
-  const card = messages.find((m) => isOpenLiveCard(m, interaction.user.id));
-  const ended = await moveEvent(messages, interaction.user.id, 3);
+  const card = messages.find((m) => isOpenLiveCard(m, host.user.id));
+  const ended = await moveEvent(messages, host.user.id, 3);
   if (!card) {
-    return interaction.editReply(ended ? "Dein Event ist beendet. Eine offene Live-Karte von dir habe ich nicht gefunden." : "Du bist gerade nicht als live eingetragen.");
+    if (ended) return interaction.editReply(`Das Event ist beendet. Eine offene Live-Karte ${host.self ? "von dir" : `von ${host.who}`} habe ich nicht gefunden.`);
+    return interaction.editReply(`${host.self ? "Du bist" : `${host.who} ist`} gerade nicht als live eingetragen.`);
   }
   await client.rest.patch(`/channels/${LIVE_CHANNEL}/messages/${card.id}`, {
     body: { components: endedComponents(card.components), allowed_mentions: { parse: [] } },
   });
-  lastLive.delete(interaction.user.id);
-  log(`[live] ${interaction.user.tag}: Sendung vorbei`);
-  await interaction.editReply(`Eingetragen: Sendung vorbei${ended ? ", dein Event ist beendet" : ""}. Danke für deine Sendung.`);
+  lastLive.delete(host.user.id);
+  log(`[live] ${host.user.tag}: Sendung vorbei${host.self ? "" : ` (eingetragen von ${interaction.user.tag})`}`);
+  await interaction.editReply(`Eingetragen: Sendung vorbei${host.self ? "" : ` bei ${host.who}`}${ended ? ", das Event ist beendet" : ""}. Danke für die Sendung.`);
 }
 
 async function livePlan(interaction, reply) {
   const when = parsePlanTime(interaction.options.getString("datum"), interaction.options.getString("uhrzeit"));
   if (typeof when === "string") return reply(when);
+  const host = hostOf(interaction);
+  if (host.user.bot) return reply("Bots moderieren bei uns nicht.");
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   const hours = interaction.options.getInteger("dauer") ?? 2;
   const end = when + hours * 60 * 60_000;
   const topic = interaction.options.getString("thema")?.trim() || null;
-  const name = interaction.member?.displayName ?? interaction.user.globalName ?? interaction.user.username;
+  const name = host.name;
   let eventUrl = null;
   try {
     const event = await client.rest.post(`/guilds/${GUILD}/scheduled-events`, { body: {
@@ -371,9 +391,9 @@ async function livePlan(interaction, reply) {
     } });
     eventUrl = `https://discord.com/events/${GUILD}/${event.id}`;
   } catch (e) { log("[live] Event nicht angelegt:", e?.status ?? "", e.message); }
-  await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: planCard(interaction.user.id, topic, avatarOf(interaction), when, end, eventUrl) });
-  log(`[live] ${interaction.user.tag} plant ${new Date(when).toISOString()}${topic ? `: ${topic}` : ""}`);
-  await interaction.editReply(`Geplant für <t:${Math.floor(when / 1000)}:F> und in <#${LIVE_CHANNEL}> angekündigt${eventUrl ? `, mit Event: ${eventUrl}` : " (das Discord-Event ging nicht, die Ankündigung steht)"}. Zum Start: /live start.`);
+  await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: planCard(host.user.id, topic, host.avatar, when, end, eventUrl) });
+  log(`[live] ${host.user.tag}: geplant ${new Date(when).toISOString()}${host.self ? "" : ` (von ${interaction.user.tag})`}${topic ? `: ${topic}` : ""}`);
+  await interaction.editReply(`Geplant${host.self ? "" : ` für ${host.who}`} am <t:${Math.floor(when / 1000)}:F> und in <#${LIVE_CHANNEL}> angekündigt${eventUrl ? `, mit Event: ${eventUrl}` : " (das Discord-Event ging nicht, die Ankündigung steht)"}. Zum Start: /live start${host.self ? "" : ` mit person`}.`);
 }
 
 /** Groß: Überschrift, Profilbild, was gerade läuft, unten das VoltFM-Banner. */
@@ -422,6 +442,17 @@ function mayGoLive(interaction) {
   const ids = Array.isArray(roles) ? roles : [...(roles?.cache?.keys() ?? [])];
   return ids.some((r) => LIVE_ROLES.includes(r));
 }
+
+/** Vorschläge fürs Thema: was getippt ist zuerst, dann die passenden aus der Liste. */
+client.on(Events.InteractionCreate, async (interaction) => {
+  if (!interaction.isAutocomplete() || interaction.commandName !== "live") return;
+  try {
+    const typed = String(interaction.options.getFocused() ?? "").trim().slice(0, 100);
+    const matches = LIVE_TOPICS.filter((t) => t.toLowerCase().includes(typed.toLowerCase()));
+    const list = [...(typed && !matches.some((t) => t.toLowerCase() === typed.toLowerCase()) ? [typed] : []), ...matches];
+    await interaction.respond(list.slice(0, 25).map((t) => ({ name: t, value: t })));
+  } catch (e) { log("[live] Vorschläge:", e.message); }
+});
 
 client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand() || interaction.commandName !== "live") return;
