@@ -8,6 +8,14 @@ import { isPreviewDeploy } from "./src/lib/deploy";
  */
 const isIndexable = !isPreviewDeploy();
 
+/**
+ * Schreibweisen von /gruesse, die jemand nach einer Ansage im Radio eintippt.
+ * Der Browser schickt Umlaute kodiert, deshalb steht jede Adresse auch so da.
+ */
+const greetingAliases = ["/grüße", "/grüsse", "/grueße", "/gruß", "/gruss"].flatMap((path) => [
+  ...new Set([path, encodeURI(path)]),
+]);
+
 const nextConfig: NextConfig = {
   // Kleines Image: .next/standalone enthält nur, was die Seite zur Laufzeit braucht (siehe Dockerfile).
   output: "standalone",
@@ -43,6 +51,7 @@ const nextConfig: NextConfig = {
       /* Die Playlist lag kurz auf einer eigenen Seite und steht jetzt direkt
          auf /radio. Alte Links sollen dort ankommen. */
       { source: "/radio/playlist", destination: "/radio#playlist", permanent: true },
+      ...greetingAliases.map((source) => ({ source, destination: "/gruesse", permanent: false })),
     ];
   },
 
