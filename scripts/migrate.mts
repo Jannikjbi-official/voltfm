@@ -1212,6 +1212,50 @@ const MIGRATIONS: Migration[] = [
       return `${result.modifiedCount} Titel geändert`;
     },
   },
+  {
+    /* VoltFM startet laut laut.fm-Statistik im März 2022, nicht im Januar 2021.
+       Nur Saetze ueber den Sender; "Seelenpflaster e. V. seit August 2021" ist
+       das Datum des Vereins und bleibt. */
+    name: "038-start-maerz-2022",
+    run: async (db) => {
+      const timeline = db.collection("timeline");
+      const t1 = await timeline.updateOne({ key: "start-2021", year: "Jan 2021" }, { $set: { year: "Mär 2022" } });
+      let t2 = 0;
+      for (const entry of await timeline.find({ text: /laut\.fm-Station von 2021/ }).toArray()) {
+        await timeline.updateOne({ _id: entry._id }, { $set: { text: String(entry.text).replace("laut.fm-Station von 2021", "laut.fm-Station von 2022") } });
+        t2++;
+      }
+
+      const hostFixes: [string, string][] = [
+        ["Jannik hat 2021 bei laut.fm angefangen", "Jannik hat im März 2022 bei laut.fm angefangen"],
+        ["Jannik hat VoltFM 2021 in seinem", "Jannik hat VoltFM 2022 in seinem"],
+      ];
+      let h = 0;
+      for (const host of await db.collection("hosts").find({ bio: /2021/ }).toArray()) {
+        let bio = String(host.bio);
+        for (const [from, to] of hostFixes) bio = bio.replace(from, to);
+        if (bio !== host.bio) { await db.collection("hosts").updateOne({ _id: host._id }, { $set: { bio } }); h++; }
+      }
+
+      const articleFixes: [string, string][] = [
+        ["im **Januar 2021** mit einer laut.fm-Station", "im **März 2022** mit einer laut.fm-Station"],
+        ["wurde im Januar 2021 unter seinem Handle angelegt", "wurde im März 2022 unter seinem Handle angelegt"],
+        ["alles, was seit 2021 gewachsen ist", "alles, was seit 2022 gewachsen ist"],
+        ["unter der die Station 2021 angelegt wurde", "unter der die Station 2022 angelegt wurde"],
+        ["laut.fm-Station, die es seit 2021 gibt", "laut.fm-Station, die es seit 2022 gibt"],
+        ["VoltFM gibt es seit 2021,", "VoltFM gibt es seit 2022,"],
+      ];
+      let a = 0;
+      for (const article of await db.collection("articles").find({ contentSource: /2021/ }).toArray()) {
+        let source = String(article.contentSource);
+        for (const [from, to] of articleFixes) source = source.split(from).join(to);
+        if (source === article.contentSource) continue;
+        await db.collection("articles").updateOne({ _id: article._id }, { $set: { contentSource: source, content: renderRichText(source) } });
+        a++;
+      }
+      return `Zeitleiste ${t1.modifiedCount + t2}, Profile ${h}, Beiträge ${a} auf März 2022 gesetzt`;
+    },
+  },
 ];
 
 /* --- Der Lauf ------------------------------------------------------------- */

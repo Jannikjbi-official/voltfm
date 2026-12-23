@@ -16,7 +16,7 @@ export const site = {
   name: "VoltFM",
   tagline: "Dein Sound. Deine Community. Dein Radio.",
   description:
-    "VoltFM ist ein kleines Webradio aus Hamburg. Seit 2021 rund um die Uhr Charts, Pop und Deutschrap über laut.fm, dazu News, Events und ein Discord.",
+    "VoltFM ist ein kleines Webradio aus Hamburg. Seit 2022 rund um die Uhr Charts, Pop und Deutschrap über laut.fm, dazu News, Events und ein Discord.",
   /**
    * Was tatsaechlich laeuft. Steht bewusst hier und nicht aus der laut.fm-API:
    * Deren Genreliste ist fest vorgegeben, und was dort hinterlegt ist, hat mit
@@ -24,7 +24,9 @@ export const site = {
    */
   genres: ["Charts", "Pop", "Deutschrap"],
   /** Seit wann es die Station gibt — damals noch unter dem Namen jannikjbi. */
-  foundedYear: 2021,
+  foundedYear: 2022,
+  /** Erster Monat der laut.fm-Station jannikjbi (laut.fm-Statistik beginnt im März 2022). */
+  foundedMonth: 3,
   locale: "de_DE",
   lang: "de",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",

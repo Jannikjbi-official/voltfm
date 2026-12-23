@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 
 import { articles, milestones, stationDays } from "@/db/collections";
 import { renderRichText } from "@/lib/sanitize";
+import { site } from "@/lib/site";
 import { announceDueArticles } from "@/services/discord/news";
 import {
   getStationStats,
@@ -31,7 +32,7 @@ import {
  *     Der erste vollstaendige Monat ist nur der Vergleichswert: Wie oft
  *     VoltFM vorher eingeschaltet wurde, weiss niemand, also kann er nicht
  *     "zum ersten Mal" ueber einer Marke liegen.
- *  4. Jahrestag im Januar (seit Januar 2021).
+ *  4. Jahrestag im März (seit März 2022, siehe site.foundedYear/foundedMonth).
  *  5. Einmal ein Startbeitrag mit den letzten 14 Tagen, sobald die da sind.
  *
  * Jede Marke gibt es genau einmal (Sammlung `milestones`). Was beim ersten
@@ -43,7 +44,8 @@ const MONTHLY_THRESHOLDS = [1000, 2500, 5000, 10_000, 25_000, 50_000, 100_000];
 /** Gefeiert im Beitrag "Über 1000 Hörer – Danke!" (Oktober 2026). */
 const MONTHLY_REACHED_BEFORE_START = 1000;
 const SIMULTANEOUS_THRESHOLDS = [10, 25, 50, 100, 250, 500, 1000];
-const FOUNDED_YEAR = 2021;
+const FOUNDED_YEAR = site.foundedYear;
+const FOUNDED_MONTH = site.foundedMonth;
 /** Wie weit die Songliste fuer Tagesspitzen zurueck abgefragt wird. */
 const PEAK_LOOKBACK_DAYS = 14;
 
@@ -131,10 +133,10 @@ async function startOnce(now: Date, run: MilestoneRun): Promise<void> {
   for (const threshold of MONTHLY_THRESHOLDS.filter((t) => t <= MONTHLY_REACHED_BEFORE_START)) {
     await seed(`monat-${threshold}`, now, "vor dem Start erreicht", run);
   }
-  // Der Jahrestag dieses Jahres ist vorbei, ausser wir stehen noch am Anfang
-  // des Januars — dann kommt er noch.
+  // Der Jahrestag dieses Jahres ist vorbei, wenn sein Monat schon mehr als
+  // eine Woche laeuft oder vorbei ist — sonst kommt er noch.
   const [year, month, day] = stationDate(now).split("-").map(Number);
-  if (!(month === 1 && day <= 7)) await seed(`jahrestag-${year}`, now, "vor dem Start", run);
+  if (month > FOUNDED_MONTH || (month === FOUNDED_MONTH && day > 7)) await seed(`jahrestag-${year}`, now, "vor dem Start", run);
 }
 
 /* --- 1. Daten holen ---------------------------------------------------------- */
@@ -281,7 +283,7 @@ async function checkMonthly(now: Date, run: MilestoneRun): Promise<void> {
 async function checkAnniversary(now: Date, run: MilestoneRun): Promise<void> {
   const [year, month] = stationDate(now).split("-").map(Number);
   const years = year - FOUNDED_YEAR;
-  if (month !== 1 || years < 1) return;
+  if (month !== FOUNDED_MONTH || years < 1) return;
 
   const key = `jahrestag-${year}`;
   if ((await unreached([key])).length === 0) return;

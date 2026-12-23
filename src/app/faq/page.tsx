@@ -122,7 +122,7 @@ function faqEntries(embedded: boolean): { question: string; answer: React.ReactN
       question: `Warum heißt die Station bei ${radio.providerName} ${site.station}?`,
       answer: (
         <>
-          Die Station gehört Jannik, dem Gründer, und läuft seit Januar 2021 unter seinem Namen. Den
+          Die Station gehört Jannik, dem Gründer, und läuft seit März 2022 unter seinem Namen. Den
           Namen VoltFM gab es damals noch nicht. Eine neue Station hätte Verlauf, Einstellungen und
           Hörer gekostet. Die ganze Geschichte steht{" "}
           <Link href="/news/voltfm-geht-weiter-neue-webseite">in diesem Beitrag</Link>.

@@ -29,7 +29,7 @@ import { Countdown } from "./countdown";
  */
 const EDITIONS = [
   {
-    year: "Jan 2021",
+    year: "Mär 2022",
     title: "Die Station geht an den Start",
     text: "Jannik legt seine laut.fm-Station an — damals unter dem Namen jannikjbi. RadioAid ist zu dem Zeitpunkt noch kein Thema.",
     org: null,
@@ -210,8 +210,8 @@ export default function RadioAidPage() {
             <h2>Wir sind seit 2022 dabei</h2>
             <p>
               Jannik ist <strong>seit 2022</strong> bei RadioAid — die
-              laut.fm-Station selbst gibt es seit <strong>Januar 2021</strong>, das
-              erste Mal mitgemacht hat er also im Jahr danach. Nur hieß die
+              laut.fm-Station selbst gibt es seit <strong>März 2022</strong>, das
+              erste Mal mitgemacht hat sie also gleich im ersten Jahr. Nur hieß die
               Station in dieser Zeit nicht durchgehend VoltFM.
             </p>
             <p>
@@ -221,7 +221,7 @@ export default function RadioAidPage() {
               aus Langeweile und weil damals schlicht nicht klar war, was bei den
               Hörern ankommt. Geblieben sind am Ende zwei Dinge: der Sendername{" "}
               <strong>VoltFM</strong> und die laut.fm-Station{" "}
-              <strong>{site.station}</strong>, die noch aus dem Januar 2021 stammt.
+              <strong>{site.station}</strong>, die noch aus dem März 2022 stammt.
               Warum wir sie behalten haben, steht{" "}
               <Link href="/news/voltfm-geht-weiter-neue-webseite">
                 in diesem Beitrag

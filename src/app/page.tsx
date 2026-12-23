@@ -257,7 +257,7 @@ export default async function HomePage() {
         <div className="surface-card rounded-[var(--radius)] p-7 sm:p-12">
           {/* Kein Slogan hier: Der steht schon auf der Buehne. */}
           <p className="font-display text-[2.4rem] text-balance text-foreground sm:text-6xl lg:text-7xl">
-            2021 eine laut.fm-Station, ein paar Namen später VoltFM.
+            2022 eine laut.fm-Station, ein paar Namen später VoltFM.
           </p>
           <div className="mt-8 flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-xl text-lg leading-relaxed text-muted">

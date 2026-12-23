@@ -31,7 +31,7 @@ const FIELDS: FieldDef[] = [
     type: "text",
     required: true,
     side: true,
-    placeholder: "Jan 2021",
+    placeholder: "Mär 2022",
     hint: "Freier Text — auch „danach“ oder „2023–2025“ ist erlaubt.",
   },
   {

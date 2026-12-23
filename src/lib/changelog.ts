@@ -24,6 +24,7 @@ export const changelog: ChangelogEntry[] = [
       "News im Discord kommen immer mit Banner: dem Titelbild des Beitrags, sonst unserem VoltFM-Banner. Unter jedem Beitrag in #sender-news und #ankündigungen kannst du direkt mit unseren eigenen VoltFM-Emojis reagieren.",
       "Unser Bot VoltFM Zentrale geht nicht mehr in den Sprachkanal und kümmert sich nur noch um die Karte in #läuft-gerade, um /live und um Ankündigungen. Das Radio im Sprachkanal spielt weiter unser Bot VoltFM Radio.",
       "Ob das Radio direkt hier auf der Seite spielt oder der Play-Knopf zum Webplayer von lautstation.de führt, können wir jetzt im Admin umschalten. Datenschutz, FAQ und Impressum beschreiben automatisch, was gerade gilt.",
+      "Richtiggestellt: VoltFM gibt es seit März 2022, nicht seit Januar 2021. So steht es in unserer laut.fm-Statistik, und so steht es jetzt auch überall auf der Seite, in Über uns, Presse, FAQ und der Zeitleiste. Den Geburtstag feiern wir deshalb künftig im März.",
       "Neue Events: Heiligabend 12 bis 24 Uhr „Besinnlich mit Liliya“, am 1. Weihnachtstag 12 bis 24 Uhr „jannikjbi live“.",
     ],
   },

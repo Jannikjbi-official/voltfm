@@ -118,8 +118,8 @@ export function anniversaryText(input: { years: number }): MilestoneText {
   return {
     slug: `${input.years}-jahre-voltfm`,
     title: `${input.years} Jahre VoltFM`,
-    excerpt: `Im Januar 2021 hat alles mit einer laut.fm-Station namens jannikjbi angefangen. Heute ist das ${input.years} Jahre her.`,
-    source: `Im Januar 2021 hat alles mit einer laut.fm-Station namens jannikjbi angefangen. Daraus wurde jannikjbiFM und irgendwann VoltFM. Heute ist das ${input.years} Jahre her.
+    excerpt: `Im März 2022 hat alles mit einer laut.fm-Station namens jannikjbi angefangen. Heute ist das ${input.years} Jahre her.`,
+    source: `Im März 2022 hat alles mit einer laut.fm-Station namens jannikjbi angefangen. Daraus wurde jannikjbiFM und irgendwann VoltFM. Heute ist das ${input.years} Jahre her.
 
 Danke an alle, die zuhören, mitreden und mitmachen. Die ganze Geschichte steht auf [Über uns](/ueber-uns).`,
     coverLabel: `${input.years} Jahre`,

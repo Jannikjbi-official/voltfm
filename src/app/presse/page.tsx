@@ -24,7 +24,7 @@ export default async function PressePage() {
      schwanken stündlich, und eine Momentaufnahme wäre als Kennzahl
      irreführend. */
   const facts = [
-    { label: "Gegründet", value: "Januar 2021" },
+    { label: "Gegründet", value: "März 2022" },
     { label: "Sitz", value: "Hamburg" },
     { label: "Am Mikrofon", value: String(hosts.length) },
     { label: "Sendebetrieb", value: "24 / 7" },
@@ -55,7 +55,7 @@ export default async function PressePage() {
             <div className="vfm-prose mt-5 [&>p:first-child]:mt-0">
               <p>
                 VoltFM ist ein unabhängiges, nicht-kommerzielles Webradio aus
-                Hamburg. Gestartet im Januar 2021 als laut.fm-Station jannikjbi.
+                Hamburg. Gestartet im März 2022 als laut.fm-Station jannikjbi.
                 Jannik und Mochiko sind von Anfang an dabei und machen den Sender
                 bis heute zu zweit.
               </p>

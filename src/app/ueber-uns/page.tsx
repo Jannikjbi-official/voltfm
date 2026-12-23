@@ -23,7 +23,7 @@ export default async function UeberUnsPage() {
   const [hosts, entries] = await Promise.all([listHosts(), listTimeline()]);
 
   const stats = [
-    { label: "Auf Sendung seit", value: "2021" },
+    { label: "Auf Sendung seit", value: "2022" },
     { label: "Am Mikrofon", value: String(hosts.length) },
     { label: "Zu hören über", value: "laut.fm" },
   ];
@@ -61,7 +61,7 @@ export default async function UeberUnsPage() {
               {/* Stand frueher im Hero der Startseite. Hier gehoert der Satz hin:
                   Er erklaert, was VoltFM gerade ist. */}
               <p>
-                Zwei Leute, ein Sender, seit 2021. Gerade läuft rund um die Uhr der
+                Zwei Leute, ein Sender, seit 2022. Gerade läuft rund um die Uhr der
                 Musikpool von laut.fm, wir arbeiten an mehr.
               </p>
             </div>
@@ -121,7 +121,7 @@ export default async function UeberUnsPage() {
       <section className="shell pt-12 sm:pt-16">
         <SectionHeader
           title="Wie es dazu kam"
-          description="Seit Januar 2021: ein paar Namen, ein Umweg über einen eigenen Server, eine Station."
+          description="Seit März 2022: ein paar Namen, ein Umweg über einen eigenen Server, eine Station."
         />
 
         {entries.length === 0 ? (
