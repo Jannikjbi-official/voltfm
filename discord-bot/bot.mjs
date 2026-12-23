@@ -189,9 +189,10 @@ const LIVE_COMMAND = {
   options: [{ type: 3, name: "thema", description: "Worum geht es in deiner Sendung? (optional)", required: false, max_length: 150 }],
 };
 
-function liveCard(userId, topic, avatarUrl) {
+/** Groß: Überschrift, Profilbild, was gerade läuft, unten das VoltFM-Banner. */
+function liveCard(userId, topic, avatarUrl, song) {
   const lines = [
-    "## 🔴 Jetzt live on air",
+    "# 🔴 Jetzt live on air",
     `<@${userId}> moderiert gerade bei VoltFM.`,
     ...(topic ? [`> ${plain(topic)}`] : []),
     `-# seit <t:${Math.floor(Date.now() / 1000)}:t>`,
@@ -209,6 +210,15 @@ function liveCard(userId, topic, avatarUrl) {
           avatarUrl
             ? { type: 9, components: [{ type: 10, content: lines.join("\n") }], accessory: { type: 11, media: { url: avatarUrl } } }
             : { type: 10, content: lines.join("\n") },
+          ...(song ? [
+            { type: 14, divider: true, spacing: 1 },
+            { type: 10, content: [
+              "### 🎵 Läuft gerade",
+              `**${md(song.title)}**${song.artist ? ` von ${md(song.artist)}` : ""}`,
+              ...(Number.isFinite(song.listeners) ? [`-# 🎧 ${song.listeners} ${song.listeners === 1 ? "hört" : "hören"} zu`] : []),
+            ].join("\n") },
+          ] : []),
+          { type: 12, items: [{ media: { url: ANNOUNCE_BANNER.url }, description: ANNOUNCE_BANNER.alt }] },
           { type: 1, components: [
             { type: 2, style: 5, label: "Jetzt reinhören", emoji: { name: "📻" }, url: `https://lautstation.de/?station=${STATION}` },
             { type: 2, style: 5, label: "voltfm.xyz", emoji: { name: "🎧" }, url: "https://voltfm.xyz/radio" },
@@ -240,8 +250,9 @@ client.on(Events.InteractionCreate, async (interaction) => {
     const topic = interaction.options.getString("thema")?.trim() || null;
     // Server-Profilbild, falls gesetzt, sonst das normale Discord-Profilbild.
     const avatar = (interaction.member?.displayAvatarURL?.() ? interaction.member : interaction.user)
-      .displayAvatarURL({ extension: "png", size: 256 });
-    await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: liveCard(interaction.user.id, topic, avatar) });
+      .displayAvatarURL({ extension: "png", size: 512 });
+    const song = await nowPlaying().catch(() => null);
+    await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: liveCard(interaction.user.id, topic, avatar, song) });
     lastLive.set(interaction.user.id, Date.now());
     log(`[live] ${interaction.user.tag} ist on air${topic ? `: ${topic}` : ""}`);
     await interaction.editReply(`Angekündigt in <#${LIVE_CHANNEL}>. Viel Spaß in der Sendung.`);
