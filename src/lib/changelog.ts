@@ -19,6 +19,8 @@ export const changelog: ChangelogEntry[] = [
     items: [
       "Freigegebene Grüße stehen jetzt auch in unserem Discord, im Kanal #grüße. Wird ein Gruß gelöscht oder doch abgelehnt, verschwindet er dort ebenfalls.",
       "Neu im Discord: Mit /live meldet sich unser Team on air. Der Bot kündigt das in #on-air an, mit Discord-Profilbild und auf Wunsch dem Thema der Sendung. Wer die Rolle Live-Ping hat, bekommt Bescheid.",
+      "News im Discord kommen jetzt immer mit Banner: dem Titelbild des Beitrags, sonst unserem VoltFM-Banner. Unter jedem Beitrag in #sender-news und #ankündigungen kannst du direkt mit unseren eigenen VoltFM-Emojis reagieren.",
+      "Ankündigungen im Discord schreibt die Senderleitung jetzt mit /ankuendigung, als Karte und mit Ping nur für die Rolle, die es betrifft.",
       "Unser Bot VoltFM Zentrale geht nicht mehr in den Sprachkanal und kümmert sich nur noch um die Karte in #läuft-gerade. Das Radio im Sprachkanal spielt weiter unser Bot VoltFM Radio.",
       "Ob das Radio direkt hier auf der Seite spielt oder der Play-Knopf zum Webplayer von lautstation.de führt, können wir jetzt im Admin umschalten. Datenschutz, FAQ und Impressum beschreiben automatisch, was gerade gilt.",
     ],

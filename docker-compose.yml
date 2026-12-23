@@ -53,7 +53,7 @@ services:
     depends_on: [voltfm]
     restart: unless-stopped
 
-  # Bot „VoltFM Zentrale“ (Code in ./discord-bot): zeigt den laufenden Song als Status, gibt jedem Mitglied die Rolle 🎧 Hörer und kündigt mit /live an, wer on air ist.
+  # Bot „VoltFM Zentrale“ (Code in ./discord-bot): zeigt den laufenden Song als Status, gibt jedem Mitglied die Rolle 🎧 Hörer, kündigt mit /live an, wer on air ist, und postet mit /ankuendigung Ankündigungen.
   zentrale:
     build: ./discord-bot
     image: voltfm-zentrale
@@ -71,6 +71,15 @@ services:
       LIVE_CHANNEL_ID: "1574526502827987115"
       LIVE_ROLE_IDS: "1574526410138329220,1574526411278917832,1574526412805640253,1574526415821340683"
       LIVE_PING_ROLE_ID: "1574526446288900176"
+      # /ankuendigung: Ankündigung als Karte, erlaubt für Founder, Co-Founder und Senderleitung (und Admins).
+      # Standardkanal „📣┃ankündigungen“; zur Auswahl stehen diese Ping-Rollen, dazu „Niemand“ und @everyone.
+      ANNOUNCE_ROLE_IDS: "1574526410138329220,1574526411278917832,1574526412805640253"
+      ANNOUNCE_CHANNEL_ID: "1574526492585631947"
+      ANNOUNCE_PINGS: '{"News-Ping":"1574526444225175623","Live-Ping":"1574526446288900176","Event-Ping":"1574526447328960722","Update-Ping":"1574528333839073490"}'
+      # Reaktionen unter jedem Beitrag in „📰┃sender-news“ und „📣┃ankündigungen“
+      REACT_CHANNEL_IDS: "1574526493931864064,1574526492585631947"
+      # Nur eigene Emojis des VoltFM-Servers: ja, nein, volt, herz, kopfhoerer
+      REACT_EMOJIS: "ja:1575198161524228128,nein:1575198164326154402,volt:1575198102724419724,herz:1575198157850022081,kopfhoerer:1575198116485795862"
 
 networks:
   edge:

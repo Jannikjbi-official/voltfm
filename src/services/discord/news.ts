@@ -149,10 +149,13 @@ function absolute(path: string): string {
 const NEWS_EMOJI = { id: "1575198131753066667", name: "news" };
 /** Discord: Nachricht besteht aus Components v2 statt content/embeds. */
 const IS_COMPONENTS_V2 = 1 << 15;
+/** Jede Ankuendigung hat genau ein Banner: das Titelbild, sonst dieses (src/app/opengraph-image.png). */
+const FALLBACK_BANNER = { path: "/opengraph-image.png", alt: "VoltFM: Dein Sound. Deine Community. Dein Radio." };
 
 /**
  * Die Nachricht: eine Karte im Stil der Ankuendigungen (Components v2) mit
- * "Neuer Artikel", Titel, Teaser, Titelbild und einem Button zum Beitrag.
+ * "Neuer Artikel", Titel, Teaser, genau einem Banner (Titelbild oder das
+ * VoltFM-Banner) und einem Button zum Beitrag.
  * Kein eigener Text ausser diesem Rahmen. Niemand wird erwaehnt oder angepingt.
  */
 export function buildMessage(
@@ -181,19 +184,17 @@ export function buildMessage(
           { type: 10, content: `-# ${emoji} ${kicker}` },
           { type: 10, content: `## [${title}](${url})
 ${article.excerpt.slice(0, 1200)}` },
-          ...(article.coverImage
-            ? [
-                {
-                  type: 12,
-                  items: [
-                    {
-                      media: { url: absolute(article.coverImage) },
-                      ...(article.coverAlt ? { description: article.coverAlt.slice(0, 1000) } : {}),
-                    },
-                  ],
-                },
-              ]
-            : []),
+          {
+            type: 12,
+            items: [
+              article.coverImage
+                ? {
+                    media: { url: absolute(article.coverImage) },
+                    ...(article.coverAlt ? { description: article.coverAlt.slice(0, 1000) } : {}),
+                  }
+                : { media: { url: absolute(FALLBACK_BANNER.path) }, description: FALLBACK_BANNER.alt },
+            ],
+          },
           { type: 14, divider: true, spacing: 1 },
           { type: 10, content: `-# von ${article.authorName.slice(0, 80)}${when} · voltfm.xyz` },
           {

@@ -1,8 +1,12 @@
 // VoltFM Zentrale: pflegt die Song-Karte in #läuft-gerade, zeigt den laufenden Song als Status,
-// gibt jedem Mitglied die Grundrolle und kündigt mit /live an, wer gerade on air ist.
+// gibt jedem Mitglied die Grundrolle, kündigt mit /live an, wer gerade on air ist,
+// postet mit /ankuendigung Ankündigungen als Karte und reagiert in den News-Kanälen auf jeden Beitrag.
 // In Sprachkanäle geht sie nicht: Das Radio dort spielt ein anderer Bot.
 // Eine Gateway-Verbindung für alles.
-import { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits } from "discord.js";
+import {
+  ActionRowBuilder, ActivityType, ChannelType, Client, Events, GatewayIntentBits, MessageFlags, ModalBuilder,
+  PermissionFlagsBits, TextInputBuilder, TextInputStyle,
+} from "discord.js";
 
 const env = (k, d = "") => (process.env[k] ?? d).trim().replace(/^['"]|['"]$/g, "");
 const TOKEN = env("DISCORD_BOT_TOKEN");
@@ -14,6 +18,14 @@ const SITE_API = env("SITE_API_URL", "http://voltfm:3000");
 const LIVE_CHANNEL = env("LIVE_CHANNEL_ID");
 const LIVE_ROLES = env("LIVE_ROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
 const LIVE_PING = env("LIVE_PING_ROLE_ID");
+/** /ankuendigung: wer darf, wohin standardmäßig, welche Ping-Rollen zur Auswahl stehen ({"Name":"<rollen-id>"}). */
+const ANNOUNCE_ROLES = env("ANNOUNCE_ROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
+const ANNOUNCE_CHANNEL = env("ANNOUNCE_CHANNEL_ID");
+let ANNOUNCE_PINGS = {};
+try { ANNOUNCE_PINGS = JSON.parse(process.env.ANNOUNCE_PINGS || "{}"); } catch { console.warn("ANNOUNCE_PINGS ist kein gültiges JSON"); }
+/** Unter jeden Beitrag in diesen Kanälen setzt der Bot diese Reaktionen. Eigene Server-Emojis als „name:id“. */
+const REACT_CHANNELS = env("REACT_CHANNEL_IDS").split(",").map((c) => c.trim()).filter(Boolean);
+const REACT_EMOJIS = env("REACT_EMOJIS").split(",").map((e) => e.trim()).filter(Boolean);
 const ROLES = env("AUTOROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
 /** Feste Rollen für bestimmte Personen, z. B. {"<user-id>":["<rollen-id>"]} – beim Beitritt und beim Abgleich. */
 let USER_ROLES = {};
@@ -23,7 +35,7 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 if (!TOKEN) { console.warn("DISCORD_BOT_TOKEN fehlt – warte."); await new Promise(() => {}); }
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages],
 });
 
 /* ---------- Status: laufender Song und Hinweise ---------- */
@@ -238,6 +250,140 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
+/* ---------- /ankuendigung: Ankündigung als Karte, Text kommt aus einem Formular ---------- */
+const ANNOUNCE_TITLE_MAX = 200;
+const ANNOUNCE_TEXT_MAX = 3500;
+/** Unter jeder Ankündigung, wie bei den News: das VoltFM-Banner (src/app/opengraph-image.png). */
+const ANNOUNCE_BANNER = { url: "https://voltfm.xyz/opengraph-image.png", alt: "VoltFM: Dein Sound. Deine Community. Dein Radio." };
+
+const ANNOUNCE_COMMAND = {
+  name: "ankuendigung",
+  description: "Eine Ankündigung als Karte posten (Text kommt im nächsten Schritt)",
+  options: [
+    { type: 3, name: "ping", description: "Wer benachrichtigt wird", required: true,
+      choices: [
+        { name: "Niemand", value: "none" },
+        ...Object.entries(ANNOUNCE_PINGS).slice(0, 23).map(([name, id]) => ({ name, value: String(id) })),
+        { name: "@everyone", value: "everyone" },
+      ] },
+    { type: 7, name: "kanal", description: "Wohin (Standard: Ankündigungen)", required: false,
+      channel_types: [ChannelType.GuildText, ChannelType.GuildAnnouncement] },
+  ],
+};
+
+function mayAnnounce(interaction) {
+  if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return true;
+  const roles = interaction.member?.roles;
+  const ids = Array.isArray(roles) ? roles : [...(roles?.cache?.keys() ?? [])];
+  return ids.some((r) => ANNOUNCE_ROLES.includes(r));
+}
+
+/** Nur was in der Auswahl steht: niemand, @everyone oder eine der eingestellten Rollen. */
+function announcePing(value) {
+  if (value === "everyone") return { text: "@everyone", allowed: { parse: ["everyone"] } };
+  if (Object.values(ANNOUNCE_PINGS).map(String).includes(value)) return { text: `<@&${value}>`, allowed: { parse: [], roles: [value] } };
+  return { text: null, allowed: { parse: [] } };
+}
+
+function announcementCard(title, text, ping) {
+  return {
+    flags: 1 << 15,
+    allowed_mentions: ping.allowed,
+    components: [
+      ...(ping.text ? [{ type: 10, content: ping.text }] : []),
+      { type: 17, accent_color: 0xffd60a, components: [
+        { type: 10, content: `# ${title}\n${text}` },
+        { type: 12, items: [{ media: { url: ANNOUNCE_BANNER.url }, description: ANNOUNCE_BANNER.alt }] },
+      ] },
+    ],
+  };
+}
+
+async function handleAnnounceCommand(interaction) {
+  const reply = (content) => interaction.reply({ content, flags: MessageFlags.Ephemeral });
+  if (interaction.guildId !== GUILD) return reply("Das geht nur auf dem VoltFM-Server.");
+  if (!mayAnnounce(interaction)) return reply("Ankündigungen posten kann nur die Leitung.");
+  const channelId = interaction.options.getChannel("kanal")?.id ?? ANNOUNCE_CHANNEL;
+  if (!channelId) return reply("Bitte wähl einen Kanal aus.");
+  const ping = interaction.options.getString("ping") ?? "none";
+  const modal = new ModalBuilder()
+    .setCustomId(`ankuendigung:${channelId}:${ping}`)
+    .setTitle("Ankündigung")
+    .addComponents(
+      new ActionRowBuilder().addComponents(new TextInputBuilder()
+        .setCustomId("titel").setLabel("Überschrift").setStyle(TextInputStyle.Short)
+        .setMaxLength(ANNOUNCE_TITLE_MAX).setRequired(true)),
+      new ActionRowBuilder().addComponents(new TextInputBuilder()
+        .setCustomId("text").setLabel("Text")
+        .setPlaceholder("Markdown geht: **fett**, ## Zwischenüberschrift, > Zitat, Links")
+        .setStyle(TextInputStyle.Paragraph).setMaxLength(ANNOUNCE_TEXT_MAX).setRequired(true)),
+    );
+  await interaction.showModal(modal);
+}
+
+async function handleAnnounceSubmit(interaction) {
+  const [, channelId, pingValue] = interaction.customId.split(":");
+  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+  if (interaction.guildId !== GUILD || !mayAnnounce(interaction)) {
+    return interaction.editReply("Ankündigungen posten kann nur die Leitung.");
+  }
+  try {
+    const channel = await client.channels.fetch(channelId);
+    if (channel?.guildId !== GUILD || ![ChannelType.GuildText, ChannelType.GuildAnnouncement].includes(channel.type)) {
+      return await interaction.editReply("In diesen Kanal kann ich keine Ankündigung posten.");
+    }
+    const title = interaction.fields.getTextInputValue("titel").trim();
+    const text = interaction.fields.getTextInputValue("text").trim();
+    const ping = announcePing(pingValue);
+    const message = await client.rest.post(`/channels/${channelId}/messages`, { body: announcementCard(title, text, ping) });
+    log(`[ankündigung] ${interaction.user.tag} in #${channel.name}: ${title}${ping.text ? ` (Ping ${ping.text})` : ""}`);
+    await interaction.editReply(`Gepostet: https://discord.com/channels/${GUILD}/${channelId}/${message.id}`);
+  } catch (e) {
+    log("[ankündigung] nicht gepostet:", e?.status ?? "", e.message);
+    await interaction.editReply("Die Ankündigung ging nicht raus. Fehlen mir in dem Kanal Rechte?").catch(() => {});
+  }
+}
+
+client.on(Events.InteractionCreate, async (interaction) => {
+  try {
+    if (interaction.isChatInputCommand() && interaction.commandName === "ankuendigung") await handleAnnounceCommand(interaction);
+    else if (interaction.isModalSubmit() && interaction.customId.startsWith("ankuendigung:")) await handleAnnounceSubmit(interaction);
+  } catch (e) { log("[ankündigung] Fehler:", e.message); }
+});
+
+/* ---------- Reaktionen unter News-Beiträgen ---------- */
+/** Setzt die fehlenden Reaktionen, der Reihe nach (Discord nimmt Reaktionen nur einzeln an). */
+async function react(channelId, messageId, already = []) {
+  for (const emoji of REACT_EMOJIS) {
+    if (already.includes(emoji)) continue;
+    try { await client.rest.put(`/channels/${channelId}/messages/${messageId}/reactions/${encodeURIComponent(emoji)}/@me`); }
+    catch (e) { log(`[reaktionen] ${emoji} unter ${messageId} nicht gesetzt:`, e.message); return; }
+  }
+}
+
+client.on(Events.MessageCreate, (message) => {
+  if (!REACT_EMOJIS.length || message.guildId !== GUILD || message.system || !REACT_CHANNELS.includes(message.channelId)) return;
+  react(message.channelId, message.id);
+});
+
+/** Beim Start: die letzten Beiträge nachholen, die noch nicht alle Reaktionen haben. */
+async function reactToRecent() {
+  for (const channelId of REACT_CHANNELS) {
+    try {
+      const messages = await client.rest.get(`/channels/${channelId}/messages?limit=50`);
+      let n = 0;
+      for (const m of messages.reverse()) {
+        if (m.type !== 0 && m.type !== 19) continue;
+        const mine = (m.reactions ?? []).filter((r) => r.me).map((r) => (r.emoji.id ? `${r.emoji.name}:${r.emoji.id}` : r.emoji.name));
+        if (REACT_EMOJIS.every((e) => mine.includes(e))) continue;
+        await react(channelId, m.id, mine);
+        n++;
+      }
+      if (n) log(`[reaktionen] ${n} Beitrag/Beiträge in ${channelId} nachgeholt`);
+    } catch (e) { log(`[reaktionen] Kanal ${channelId} nicht lesbar:`, e.message); }
+  }
+}
+
 client.once(Events.ClientReady, async (c) => {
   log(`VoltFM Zentrale online als ${c.user.tag}`);
   tick(); setInterval(tick, 30_000);
@@ -247,6 +393,11 @@ client.once(Events.ClientReady, async (c) => {
     try { await c.application.commands.create(LIVE_COMMAND, GUILD); log("[live] Befehl /live bereit"); }
     catch (e) { log("[live] Befehl nicht angelegt:", e.message); }
   }
+  if (ANNOUNCE_ROLES.length || ANNOUNCE_CHANNEL) {
+    try { await c.application.commands.create(ANNOUNCE_COMMAND, GUILD); log("[ankündigung] Befehl /ankuendigung bereit"); }
+    catch (e) { log("[ankündigung] Befehl nicht angelegt:", e.message); }
+  }
+  if (REACT_CHANNELS.length && REACT_EMOJIS.length) reactToRecent();
   if (NOW_CHANNEL) { await adoptNowMessage(); updateNowPlaying(); setInterval(updateNowPlaying, 15_000); }
 });
 
