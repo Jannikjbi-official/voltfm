@@ -293,6 +293,19 @@ export interface StationDay {
   updatedAt: Date;
 }
 
+/** Hörstunden und Hörer eines Monats aus der laut.fm-Statistik, im Admin gepflegt. */
+export interface ListeningMonthDoc {
+  _id?: ObjectId;
+  /** yyyy-mm, eindeutig */
+  month: string;
+  hours: number;
+  listeners: number;
+  /** Nur bei einem Monat, der noch läuft: Stand der Zahlen, yyyy-mm-dd. */
+  until?: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
 /** Eine erreichte Marke — jede gibt es genau einmal. */
 export interface Milestone {
   _id?: ObjectId;

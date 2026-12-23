@@ -1,27 +1,33 @@
 import { SectionHeader } from "@/components/common/section-header";
 import { ListeningChart } from "@/components/stats/listening-chart";
 import {
-  LISTENING_MONTHS,
-  LISTENING_STATS_AS_OF,
   formatRoughTotal,
   formatStat,
+  isRunning,
   monthLabel,
+  statsAsOf,
   summarizeListening,
+  type ListeningMonth,
 } from "@/lib/listening-stats";
 
-/** „Wer zuhört“: Eckdaten, Verlauf seit dem Start und alle Werte als Tabelle. */
-export function ListeningSection() {
-  const months = LISTENING_MONTHS;
+/**
+ * „Wer zuhört“: Eckdaten, Verlauf seit dem Start und alle Werte als Tabelle.
+ * Die Werte pflegt das Team im Admin unter „Hörerzahlen“.
+ */
+export function ListeningSection({ months }: { months: ListeningMonth[] }) {
   const s = summarizeListening(months);
-  const [y, m, d] = LISTENING_STATS_AS_OF.split("-");
-  const asOf = `${Number(d)}.${Number(m)}.${y}`;
+  if (!s) return null;
+
+  const start = monthLabel(s.first, { running: false });
   const growth = s.hoursLastYear > 0 ? s.hoursThisYear / s.hoursLastYear : null;
+  const running = isRunning(months[months.length - 1]);
+  const quiet2023 = months.some((m) => m.month === "2023-06" && m.hours < 10);
 
   const tiles = [
-    { label: `Hörstunden seit ${monthLabel(s.firstMonth, { running: false })}`, value: formatRoughTotal(s.totalHours) },
+    { label: `Hörstunden seit ${start}`, value: formatRoughTotal(s.totalHours) },
     { label: `Hörstunden ${s.year}`, value: formatStat(s.hoursThisYear) },
-    { label: `Rekordmonat: ${monthLabel(s.recordHours.month, { running: false })}`, value: `${formatStat(s.recordHours.hours)} h` },
-    { label: `Meiste Hörer: ${monthLabel(s.recordListeners.month, { running: false })}`, value: formatStat(s.recordListeners.listeners) },
+    { label: `Rekordmonat: ${monthLabel(s.recordHours, { running: false })}`, value: `${formatStat(s.recordHours.hours)} h` },
+    { label: `Meiste Hörer: ${monthLabel(s.recordListeners, { running: false })}`, value: formatStat(s.recordListeners.listeners) },
   ];
 
   return (
@@ -31,8 +37,8 @@ export function ListeningSection() {
         title="Wer zuhört"
         description={
           growth && growth >= 1.5
-            ? `Seit dem Start im ${monthLabel(s.firstMonth, { running: false })}, Monat für Monat. ${s.year} kamen ${growth >= 1.9 ? "fast doppelt so viele" : "deutlich mehr"} Hörstunden zusammen wie ${s.year - 1}.`
-            : `Seit dem Start im ${monthLabel(s.firstMonth, { running: false })}, Monat für Monat.`
+            ? `Seit dem Start im ${start}, Monat für Monat. ${s.year} kamen ${growth >= 1.9 ? "fast doppelt so viele" : "deutlich mehr"} Hörstunden zusammen wie ${s.year - 1}.`
+            : `Seit dem Start im ${start}, Monat für Monat.`
         }
       />
 
@@ -49,8 +55,9 @@ export function ListeningSection() {
         <ListeningChart months={months} />
 
         <p className="font-meta text-display-muted">
-          Quelle: laut.fm-Statistik der Station, Stand {asOf}, Werte gerundet. Von Mai bis Oktober 2023 lief
-          auf der Station fast nichts. Der laufende Monat ist heller und noch nicht vollständig.
+          Quelle: laut.fm-Statistik der Station, Stand {statsAsOf(months)}, Werte gerundet.
+          {quiet2023 && " Von Mai bis Oktober 2023 lief auf der Station fast nichts."}
+          {running && " Der laufende Monat ist heller und noch nicht vollständig."}
         </p>
 
         <details className="group rounded-[3px] border border-white/10">
@@ -70,7 +77,7 @@ export function ListeningSection() {
               <tbody className="tabular-nums">
                 {[...months].reverse().map((row) => (
                   <tr key={row.month} className="border-t border-white/5">
-                    <th scope="row" className="py-1.5 font-normal">{monthLabel(row.month)}</th>
+                    <th scope="row" className="py-1.5 font-normal">{monthLabel(row)}</th>
                     <td className="py-1.5 text-right">{formatStat(row.hours)}</td>
                     <td className="py-1.5 text-right">{formatStat(row.listeners)}</td>
                   </tr>

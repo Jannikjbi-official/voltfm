@@ -1,14 +1,16 @@
 /**
- * Hörstunden und Hörer pro Monat, aus der laut.fm-Statistik der Station
- * jannikjbi (Diagramm im Stationsadmin). Die Werte sind dort abgelesen und
- * auf 5 bzw. 10 gerundet; laut.fm gibt den Verlauf nicht als Zahlen heraus,
- * und die Schnittstelle liefert nur die letzten 15 Tage.
+ * Hörstunden und Hörer pro Monat aus der laut.fm-Statistik der Station.
  *
- * Pflege: einmal im Monat eine Zeile ergänzen und `LISTENING_STATS_AS_OF`
- * nachziehen. Ein Monat, der am Stichtag noch läuft, gilt als „bis …“.
+ * Gepflegt wird im Admin unter „Hörerzahlen“ (Sammlung `listeningMonths`).
+ * laut.fm gibt den Verlauf nur als Diagramm heraus, und die Schnittstelle
+ * liefert nur die letzten 15 Tage, deshalb trägt jemand die Monatswerte ein.
+ *
+ * `LISTENING_SEED` ist der Startbestand (am 23.12.2026 aus dem Diagramm
+ * abgelesen, auf 5 bzw. 10 gerundet). Die Migration legt ihn an, und die Seite
+ * fällt darauf zurück, wenn die Datenbank nicht antwortet.
  *
  * Mai bis Oktober 2023 lief auf der Station fast nichts: Die Werte liegen dort
- * unter 10 und stehen hier als 0 bzw. 5.
+ * unter 10 und stehen als 0 bzw. 5.
  */
 export interface ListeningMonth {
   /** yyyy-mm */
@@ -17,13 +19,14 @@ export interface ListeningMonth {
   hours: number;
   /** Hörer im Monat, wie laut.fm sie zählt */
   listeners: number;
+  /** Nur bei einem Monat, der noch läuft: Stand der Zahlen, yyyy-mm-dd. */
+  until?: string | null;
 }
-
-/** Stand der Zahlen (Senderzeit, yyyy-mm-dd). */
-export const LISTENING_STATS_AS_OF = "2026-12-23";
 
 /** Unter diesem Wert zeigt die Seite „unter 10“ statt einer Zahl. */
 export const LISTENING_STATS_FLOOR = 10;
+
+export const LISTENING_MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 const ROWS: [string, number, number][] = [
   ["2022-03", 150, 10], ["2022-04", 130, 15], ["2022-05", 225, 90], ["2022-06", 1160, 270],
@@ -43,29 +46,43 @@ const ROWS: [string, number, number][] = [
   ["2026-09", 1460, 930], ["2026-10", 1760, 1010], ["2026-11", 2390, 1550], ["2026-12", 3025, 1340],
 ];
 
-export const LISTENING_MONTHS: ListeningMonth[] = ROWS.map(([month, hours, listeners]) => ({ month, hours, listeners }));
+export const LISTENING_SEED: ListeningMonth[] = ROWS.map(([month, hours, listeners]) => ({
+  month,
+  hours,
+  listeners,
+  until: month === "2026-12" ? "2026-12-23" : null,
+}));
 
 const MONTH_NAMES = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"];
 const MONTH_SHORT = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
 
-/** „Dezember 2026“, beim laufenden Monat „Dezember 2026 (bis 23.12.)“. */
-export function monthLabel(month: string, options: { short?: boolean; running?: boolean } = {}): string {
-  const [year, m] = month.split("-").map(Number);
-  const name = (options.short ? MONTH_SHORT : MONTH_NAMES)[m - 1];
-  const base = `${name} ${year}`;
-  if (options.running === false || !isRunning(month)) return base;
-  const [, , day] = LISTENING_STATS_AS_OF.split("-").map(Number);
-  return `${base} (bis ${day}.${m}.)`;
+/** Läuft der Monat noch? Dann ist `until` gesetzt. */
+export function isRunning(row: Pick<ListeningMonth, "until">): boolean {
+  return Boolean(row.until);
 }
 
-/** Läuft der Monat am Stichtag noch? */
-export function isRunning(month: string): boolean {
-  return LISTENING_STATS_AS_OF.startsWith(month) && !isLastDayOfMonth(LISTENING_STATS_AS_OF);
+/** „Dezember 2026“; mit `until` und ohne `running: false` „Dezember 2026 (bis 23.12.)“. */
+export function monthLabel(
+  row: Pick<ListeningMonth, "month"> & Partial<Pick<ListeningMonth, "until">>,
+  options: { short?: boolean; running?: boolean } = {},
+): string {
+  const [year, m] = row.month.split("-").map(Number);
+  const base = `${(options.short ? MONTH_SHORT : MONTH_NAMES)[m - 1]} ${year}`;
+  if (options.running === false || !row.until) return base;
+  const [, um, ud] = row.until.split("-").map(Number);
+  return `${base} (bis ${ud}.${um}.)`;
 }
 
-function isLastDayOfMonth(date: string): boolean {
-  const [y, m, d] = date.split("-").map(Number);
-  return new Date(Date.UTC(y, m, 0)).getUTCDate() === d;
+/** „23.12.2026“: der jüngste Stand, sonst das Ende des letzten Monats. */
+export function statsAsOf(months: ListeningMonth[]): string {
+  const last = months.at(-1);
+  if (!last) return "";
+  if (last.until) {
+    const [y, m, d] = last.until.split("-").map(Number);
+    return `${d}.${m}.${y}`;
+  }
+  const [y, m] = last.month.split("-").map(Number);
+  return `${new Date(Date.UTC(y, m, 0)).getUTCDate()}.${m}.${y}`;
 }
 
 const number = new Intl.NumberFormat("de-DE");
@@ -77,12 +94,12 @@ export function formatStat(value: number): string {
 
 /** Auf Tausender abgerundet: 47.612 → „über 47.000“. */
 export function formatRoughTotal(value: number): string {
-  return `über ${number.format(Math.floor(value / 1000) * 1000)}`;
+  return value < 1000 ? number.format(value) : `über ${number.format(Math.floor(value / 1000) * 1000)}`;
 }
 
 export interface ListeningSummary {
   totalHours: number;
-  firstMonth: string;
+  first: ListeningMonth;
   recordHours: ListeningMonth;
   recordListeners: ListeningMonth;
   hoursThisYear: number;
@@ -90,12 +107,18 @@ export interface ListeningSummary {
   year: number;
 }
 
-export function summarizeListening(months: ListeningMonth[] = LISTENING_MONTHS): ListeningSummary {
-  const year = Number(LISTENING_STATS_AS_OF.slice(0, 4));
+/** Eckdaten; `null`, wenn noch nichts eingetragen ist. Erwartet aufsteigend sortierte Monate. */
+export function summarizeListening(months: ListeningMonth[]): ListeningSummary | null {
+  if (months.length === 0) return null;
+  /* Das Jahr für Kachel und Vergleich: das laufende, sobald es ein halbes Jahr
+     Werte hat. Davor wäre „Hörstunden 2027“ im Januar eine halbe Aussage. */
+  const latest = Number(months[months.length - 1].month.slice(0, 4));
+  const inLatest = months.filter((m) => m.month.startsWith(`${latest}-`)).length;
+  const year = inLatest >= 6 || months.length === inLatest ? latest : latest - 1;
   const sumYear = (y: number) => months.filter((m) => m.month.startsWith(`${y}-`)).reduce((s, m) => s + m.hours, 0);
   return {
     totalHours: months.reduce((s, m) => s + m.hours, 0),
-    firstMonth: months[0].month,
+    first: months[0],
     recordHours: months.reduce((best, m) => (m.hours > best.hours ? m : best)),
     recordListeners: months.reduce((best, m) => (m.listeners > best.listeners ? m : best)),
     hoursThisYear: sumYear(year),

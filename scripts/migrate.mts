@@ -26,6 +26,7 @@ import { DEFAULT_ADVENT_ITEMS } from "../src/lib/advent";
 import { isPreviewDeploy } from "../src/lib/deploy";
 import { radioaid, getRadioAidSchedule } from "../src/lib/radioaid";
 import { formatDayMonth, formatTime } from "../src/lib/format";
+import { LISTENING_SEED } from "../src/lib/listening-stats";
 import {
   RELAUNCH_ARTICLE,
   WEBSEITE_ARTICLE,
@@ -1254,6 +1255,25 @@ const MIGRATIONS: Migration[] = [
         a++;
       }
       return `Zeitleiste ${t1.modifiedCount + t2}, Profile ${h}, Beiträge ${a} auf März 2022 gesetzt`;
+    },
+  },
+  {
+    /* Hörerzahlen pro Monat, ab jetzt im Admin unter „Hörerzahlen“ gepflegt.
+       Startbestand aus der laut.fm-Statistik; vorhandene Monate bleiben. */
+    name: "039-hoererzahlen",
+    run: async (db, now) => {
+      const col = db.collection("listeningMonths");
+      await col.createIndex({ month: 1 }, { unique: true });
+      let created = 0;
+      for (const row of LISTENING_SEED) {
+        const result = await col.updateOne(
+          { month: row.month },
+          { $setOnInsert: { ...row, createdAt: now, updatedAt: now } },
+          { upsert: true },
+        );
+        created += result.upsertedCount;
+      }
+      return `${created} Monate angelegt`;
     },
   },
 ];

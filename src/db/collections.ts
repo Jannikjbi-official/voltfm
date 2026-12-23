@@ -19,6 +19,7 @@ import type {
   Spotlight,
   StationDay,
   TimelineEntry,
+  ListeningMonthDoc,
   VoltEvent,
 } from "@/types/content";
 
@@ -41,6 +42,8 @@ export const contactMessages = (): Collection<ContactMessage> =>
   getDb().collection<ContactMessage>("contactMessages");
 export const settings = (): Collection<SettingsDoc> => getDb().collection<SettingsDoc>("settings");
 export const stationDays = (): Collection<StationDay> => getDb().collection<StationDay>("stationDays");
+export const listeningMonths = (): Collection<ListeningMonthDoc> =>
+  getDb().collection<ListeningMonthDoc>("listeningMonths");
 export const milestones = (): Collection<Milestone> => getDb().collection<Milestone>("milestones");
 export const partners = (): Collection<Partner> => getDb().collection<Partner>("partners");
 export const ideaApprovals = (): Collection<IdeaApproval> =>
@@ -82,6 +85,7 @@ export async function ensureIndexes(): Promise<void> {
     timeline().createIndex({ key: 1 }, { unique: true }),
     timeline().createIndex({ order: 1 }),
     stationDays().createIndex({ date: 1 }, { unique: true }),
+    listeningMonths().createIndex({ month: 1 }, { unique: true }),
     milestones().createIndex({ key: 1 }, { unique: true }),
     ideaApprovals().createIndex({ messageId: 1 }, { unique: true }),
     partners().createIndex({ slug: 1 }, { unique: true }),

@@ -11,6 +11,7 @@ import {
   UserIcon,
   SettingsIcon,
   RadioIcon,
+  ChartIcon,
   ClockIcon,
   EditIcon,
   IdeaIcon,
@@ -56,6 +57,7 @@ export function adminNav(scheduleOn: boolean): AdminNavGroup[] {
         { href: "/admin/events", label: "Events", icon: EventsIcon, needs: { resource: "event", actions: ["update"] } },
         { href: "/admin/spotlight", label: "Im Fokus", icon: SpotlightIcon, needs: { resource: "spotlight", actions: ["update"] } },
         { href: "/admin/timeline", label: "Zeitleiste", icon: ClockIcon, needs: { resource: "timeline", actions: ["update"] } },
+        { href: "/admin/hoererzahlen", label: "Hörerzahlen", icon: ChartIcon, needs: { resource: "timeline", actions: ["update"] } },
         { href: "/admin/media", label: "Medien", icon: ImageIcon, needs: { resource: "media", actions: ["upload"] } },
         { href: "/admin/gruesse", label: "Grüße", icon: SendIcon, needs: { resource: "greeting", actions: ["moderate"] } },
         { href: "/admin/advent", label: "Adventskalender", icon: GiftIcon, needs: { resource: "article", actions: ["update"] } },
@@ -100,4 +102,5 @@ export const QUICK_CREATE: (AdminNavEntry & { needs: Needs })[] = [
   { href: "/admin/partner?neu=1", label: "Partner anlegen", icon: PartnerIcon, needs: { resource: "partner", actions: ["update"] } },
   { href: "/admin/spotlight?neu=1", label: "Porträt anlegen", icon: SpotlightIcon, needs: { resource: "spotlight", actions: ["update"] } },
   { href: "/admin/timeline?neu=1", label: "Eintrag anlegen", icon: ClockIcon, needs: { resource: "timeline", actions: ["update"] } },
+  { href: "/admin/hoererzahlen?neu=1", label: "Hörerzahlen eintragen", icon: ChartIcon, needs: { resource: "timeline", actions: ["update"] } },
 ];

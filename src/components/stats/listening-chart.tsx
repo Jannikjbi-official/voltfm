@@ -108,7 +108,7 @@ export function ListeningChart({ months }: { months: ListeningMonth[] }) {
           width={width}
           height={HEIGHT}
           role="img"
-          aria-label={`Hörstunden und Hörer pro Monat von ${monthLabel(months[0].month)} bis ${monthLabel(months[n - 1].month)}. Alle Werte stehen in der Tabelle darunter.`}
+          aria-label={`Hörstunden und Hörer pro Monat von ${monthLabel(months[0], { running: false })} bis ${monthLabel(months[n - 1])}. Alle Werte stehen in der Tabelle darunter.`}
           onPointerMove={pick}
           onPointerLeave={() => setActive(null)}
           className="block touch-pan-y select-none"
@@ -136,7 +136,7 @@ export function ListeningChart({ months }: { months: ListeningMonth[] }) {
                 key={m.month}
                 d={d}
                 fill={VOLT}
-                opacity={dim ? 0.35 : isRunning(m.month) ? 0.6 : 1}
+                opacity={dim ? 0.35 : isRunning(m) ? 0.6 : 1}
               />
             );
           })}
@@ -180,7 +180,7 @@ export function ListeningChart({ months }: { months: ListeningMonth[] }) {
               <g key={`x${m.month}`}>
                 <line x1={x(i) - band / 2} x2={x(i) - band / 2} y1={listBase} y2={listBase + 5} stroke={MUTED} strokeWidth={1} />
                 <text x={x(i) - band / 2 + 3} y={listBase + 17} fill={MUTED} className="font-meta text-[10px]">
-                  {i === 0 && !m.month.endsWith("-01") && width >= 520 ? monthLabel(m.month, { short: true, running: false }) : m.month.slice(0, 4)}
+                  {i === 0 && !m.month.endsWith("-01") && width >= 520 ? monthLabel(m, { short: true, running: false }) : m.month.slice(0, 4)}
                 </text>
               </g>
             ) : null,
@@ -201,7 +201,7 @@ export function ListeningChart({ months }: { months: ListeningMonth[] }) {
           className="pointer-events-none absolute top-0 z-10 w-[180px] rounded-[3px] border border-white/15 bg-black/90 px-3 py-2 text-sm text-display-foreground shadow-lg"
           style={{ left: tipLeft }}
         >
-          <p className="font-meta text-display-muted">{monthLabel(current.month)}</p>
+          <p className="font-meta text-display-muted">{monthLabel(current)}</p>
           <p className="mt-1 tabular-nums">
             <span className="font-dot text-volt">{formatStat(current.hours)}</span> Hörstunden
           </p>
@@ -212,7 +212,7 @@ export function ListeningChart({ months }: { months: ListeningMonth[] }) {
       )}
 
       <p id={liveId} aria-live="polite" className="sr-only">
-        {current ? `${monthLabel(current.month)}: ${formatStat(current.hours)} Hörstunden, ${formatStat(current.listeners)} Hörer` : ""}
+        {current ? `${monthLabel(current)}: ${formatStat(current.hours)} Hörstunden, ${formatStat(current.listeners)} Hörer` : ""}
       </p>
       {width === 0 && <div style={{ height: HEIGHT }} aria-hidden="true" />}
     </div>

@@ -9,6 +9,7 @@ import { listHosts, listTimeline } from "@/services/content";
 import { cn } from "@heroui/react";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
 import { ListeningSection } from "@/components/stats/listening-section";
+import { listListeningMonths } from "@/services/content/listening";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function UeberUnsPage() {
-  const [hosts, entries] = await Promise.all([listHosts(), listTimeline()]);
+  const [hosts, entries, listening] = await Promise.all([listHosts(), listTimeline(), listListeningMonths()]);
 
   const stats = [
     { label: "Auf Sendung seit", value: "2022" },
@@ -119,7 +120,7 @@ export default async function UeberUnsPage() {
       </section>
 
       {/* --- Wer zuhört: Hörstunden und Hörer aus der laut.fm-Statistik ------- */}
-      <ListeningSection />
+      <ListeningSection months={listening} />
 
       {/* --- Zeitleiste ------------------------------------------------------ */}
       <section className="shell pt-12 sm:pt-16">
