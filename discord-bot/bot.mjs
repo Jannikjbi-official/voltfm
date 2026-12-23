@@ -1,6 +1,7 @@
 // VoltFM Zentrale: spielt das Radio im Sprachkanal, zeigt den laufenden Song als Status
-// und gibt jedem Mitglied die Grundrolle. Eine Gateway-Verbindung für alles.
-import { ActivityType, Client, Events, GatewayIntentBits } from "discord.js";
+// gibt jedem Mitglied die Grundrolle und kündigt mit /live an, wer gerade on air ist.
+// Eine Gateway-Verbindung für alles.
+import { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits } from "discord.js";
 import {
   AudioPlayerStatus, NoSubscriberBehavior, VoiceConnectionStatus, createAudioPlayer,
   createAudioResource, entersState, joinVoiceChannel, StreamType,
@@ -15,6 +16,10 @@ const STATION = env("LAUTFM_STATION", "jannikjbi");
 const STREAM = env("STREAM_URL", `https://stream.laut.fm/${STATION}`);
 const NOW_CHANNEL = env("NOW_PLAYING_CHANNEL_ID");
 const SITE_API = env("SITE_API_URL", "http://voltfm:3000");
+/** /live: Hier landet die Ankündigung, nur diese Rollen dürfen sie auslösen, diese Rolle wird angepingt. */
+const LIVE_CHANNEL = env("LIVE_CHANNEL_ID");
+const LIVE_ROLES = env("LIVE_ROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
+const LIVE_PING = env("LIVE_PING_ROLE_ID");
 const ROLES = env("AUTOROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
 /** Feste Rollen für bestimmte Personen, z. B. {"<user-id>":["<rollen-id>"]} – beim Beitritt und beim Abgleich. */
 let USER_ROLES = {};
@@ -240,6 +245,75 @@ async function sweep() {
 }
 client.on(Events.GuildMemberAdd, async (m) => { if (await giveRoles(m)) log(`[rollen] ${m.user.tag} beigetreten, Rolle vergeben`); });
 
+/* ---------- /live: „Ich bin jetzt on air“ in den On-Air-Kanal ---------- */
+const LIVE_COOLDOWN_MS = 30 * 60 * 1000;
+const lastLive = new Map();
+/** Wie md, und dazu keine Erwähnungen aus dem Text der Moderatoren. */
+const plain = (t) => md(t).replace(/[<@:]/g, "\\$&");
+
+const LIVE_COMMAND = {
+  name: "live",
+  description: "Ankündigen, dass du jetzt bei VoltFM on air bist",
+  options: [{ type: 3, name: "thema", description: "Worum geht es in deiner Sendung? (optional)", required: false, max_length: 150 }],
+};
+
+function liveCard(userId, topic) {
+  const lines = [
+    "## 🔴 Jetzt live on air",
+    `<@${userId}> moderiert gerade bei VoltFM.`,
+    ...(topic ? [`> ${plain(topic)}`] : []),
+    `-# seit <t:${Math.floor(Date.now() / 1000)}:t>`,
+  ];
+  return {
+    flags: 1 << 15,
+    // Gepingt wird nur die Live-Ping-Rolle, nie die Person oder @everyone.
+    allowed_mentions: { parse: [], roles: LIVE_PING ? [LIVE_PING] : [] },
+    components: [
+      ...(LIVE_PING ? [{ type: 10, content: `<@&${LIVE_PING}>` }] : []),
+      {
+        type: 17, accent_color: 0xffd60a,
+        components: [
+          { type: 10, content: lines.join("\n") },
+          { type: 1, components: [
+            { type: 2, style: 5, label: "Jetzt reinhören", emoji: { name: "📻" }, url: `https://lautstation.de/?station=${STATION}` },
+            { type: 2, style: 5, label: "voltfm.xyz", emoji: { name: "🎧" }, url: "https://voltfm.xyz/radio" },
+          ] },
+        ],
+      },
+    ],
+  };
+}
+
+function mayGoLive(interaction) {
+  if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return true;
+  const roles = interaction.member?.roles;
+  const ids = Array.isArray(roles) ? roles : [...(roles?.cache?.keys() ?? [])];
+  return ids.some((r) => LIVE_ROLES.includes(r));
+}
+
+client.on(Events.InteractionCreate, async (interaction) => {
+  if (!interaction.isChatInputCommand() || interaction.commandName !== "live") return;
+  const reply = (content) => interaction.reply({ content, flags: MessageFlags.Ephemeral });
+  try {
+    if (interaction.guildId !== GUILD || !LIVE_CHANNEL) return await reply("Das geht nur auf dem VoltFM-Server.");
+    if (!mayGoLive(interaction)) return await reply("Live eintragen können nur Moderatoren und die Senderleitung.");
+    const since = Date.now() - (lastLive.get(interaction.user.id) ?? 0);
+    if (since < LIVE_COOLDOWN_MS) {
+      return await reply(`Du hast dich gerade schon eingetragen. Wieder möglich in ${Math.ceil((LIVE_COOLDOWN_MS - since) / 60000)} Minuten.`);
+    }
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    const topic = interaction.options.getString("thema")?.trim() || null;
+    await client.rest.post(`/channels/${LIVE_CHANNEL}/messages`, { body: liveCard(interaction.user.id, topic) });
+    lastLive.set(interaction.user.id, Date.now());
+    log(`[live] ${interaction.user.tag} ist on air${topic ? `: ${topic}` : ""}`);
+    await interaction.editReply(`Angekündigt in <#${LIVE_CHANNEL}>. Viel Spaß in der Sendung.`);
+  } catch (e) {
+    log("[live] Ankündigung fehlgeschlagen:", e?.status ?? "", e.message);
+    const text = "Die Ankündigung ging gerade nicht raus. Sag bitte der Senderleitung Bescheid.";
+    try { interaction.deferred ? await interaction.editReply(text) : await reply(text); } catch {}
+  }
+});
+
 /* Wird der Bot aus dem Kanal geworfen oder verschoben: zurück in den Radio-Kanal. */
 client.on(Events.VoiceStateUpdate, (oldState, newState) => {
   if (newState.id !== client.user.id || newState.guild.id !== GUILD) return;
@@ -254,6 +328,11 @@ client.once(Events.ClientReady, async (c) => {
   tick(); setInterval(tick, 30_000);
   if (ROLES.length || Object.keys(USER_ROLES).length) { sweep(); setInterval(sweep, 6 * 60 * 60 * 1000); }
   if (VOICE) { startStream(); joinRadio(); setInterval(updateVoiceStatus, 15_000); }
+  if (LIVE_CHANNEL) {
+    // Legt /live an oder aktualisiert ihn; andere Befehle dieser App bleiben unberührt.
+    try { await c.application.commands.create(LIVE_COMMAND, GUILD); log("[live] Befehl /live bereit"); }
+    catch (e) { log("[live] Befehl nicht angelegt:", e.message); }
+  }
   if (NOW_CHANNEL) { await adoptNowMessage(); updateNowPlaying(); setInterval(updateNowPlaying, 15_000); }
 });
 

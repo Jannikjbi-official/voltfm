@@ -53,7 +53,7 @@ services:
     depends_on: [voltfm]
     restart: unless-stopped
 
-  # Bot „VoltFM Zentrale“ (Code in ./discord-bot): zeigt den laufenden Song als Status und gibt jedem Mitglied die Rolle 🎧 Hörer.
+  # Bot „VoltFM Zentrale“ (Code in ./discord-bot): zeigt den laufenden Song als Status, gibt jedem Mitglied die Rolle 🎧 Hörer und kündigt mit /live an, wer on air ist.
   zentrale:
     build: ./discord-bot
     image: voltfm-zentrale
@@ -69,6 +69,10 @@ services:
       LAUTFM_STATION: jannikjbi
       STREAM_URL: https://stream.laut.fm/jannikjbi
       NOW_PLAYING_CHANNEL_ID: "1574526501531942973"
+      # /live: Ankündigung in „🔴┃on-air“, erlaubt für Founder, Co-Founder, Senderleitung und Moderator; pingt 🔴 Live-Ping
+      LIVE_CHANNEL_ID: "1574526502827987115"
+      LIVE_ROLE_IDS: "1574526410138329220,1574526411278917832,1574526412805640253,1574526415821340683"
+      LIVE_PING_ROLE_ID: "1574526446288900176"
 
 networks:
   edge:
