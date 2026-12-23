@@ -61,13 +61,11 @@ services:
     environment:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
       GUILD_ID: "1549922141003190324"
-      # Leer = der Bot geht in keinen Sprachkanal. „📻┃Radio hören“ war 1574526526190260244.
-      VOICE_CHANNEL_ID: ""
       AUTOROLE_IDS: "1575651699534594122"
       # Dustin bekommt beim Beitritt 👑 Founder
       USER_ROLES: '{"513032712240627733":["1574526410138329220"]}'
       LAUTFM_STATION: jannikjbi
-      STREAM_URL: https://stream.laut.fm/jannikjbi
+      # Song-Karte in „#läuft-gerade“. In Sprachkanäle geht die Zentrale nicht, das Radio dort ist ein anderer Bot.
       NOW_PLAYING_CHANNEL_ID: "1574526501531942973"
       # /live: Ankündigung in „🔴┃on-air“, erlaubt für Founder, Co-Founder, Senderleitung und Moderator; pingt 🔴 Live-Ping
       LIVE_CHANNEL_ID: "1574526502827987115"

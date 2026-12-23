@@ -1,19 +1,13 @@
-// VoltFM Zentrale: spielt das Radio im Sprachkanal, zeigt den laufenden Song als Status
+// VoltFM Zentrale: pflegt die Song-Karte in #läuft-gerade, zeigt den laufenden Song als Status,
 // gibt jedem Mitglied die Grundrolle und kündigt mit /live an, wer gerade on air ist.
+// In Sprachkanäle geht sie nicht: Das Radio dort spielt ein anderer Bot.
 // Eine Gateway-Verbindung für alles.
 import { ActivityType, Client, Events, GatewayIntentBits, MessageFlags, PermissionFlagsBits } from "discord.js";
-import {
-  AudioPlayerStatus, NoSubscriberBehavior, VoiceConnectionStatus, createAudioPlayer,
-  createAudioResource, entersState, joinVoiceChannel, StreamType,
-} from "@discordjs/voice";
-import { spawn } from "node:child_process";
 
 const env = (k, d = "") => (process.env[k] ?? d).trim().replace(/^['"]|['"]$/g, "");
 const TOKEN = env("DISCORD_BOT_TOKEN");
 const GUILD = env("GUILD_ID");
-const VOICE = env("VOICE_CHANNEL_ID");
 const STATION = env("LAUTFM_STATION", "jannikjbi");
-const STREAM = env("STREAM_URL", `https://stream.laut.fm/${STATION}`);
 const NOW_CHANNEL = env("NOW_PLAYING_CHANNEL_ID");
 const SITE_API = env("SITE_API_URL", "http://voltfm:3000");
 /** /live: Hier landet die Ankündigung, nur diese Rollen dürfen sie auslösen, diese Rolle wird angepingt. */
@@ -29,67 +23,8 @@ const log = (...a) => console.log(new Date().toISOString(), ...a);
 if (!TOKEN) { console.warn("DISCORD_BOT_TOKEN fehlt – warte."); await new Promise(() => {}); }
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates, GatewayIntentBits.GuildMembers],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers],
 });
-
-/* ---------- Radio im Sprachkanal ---------- */
-const player = createAudioPlayer({ behaviors: { noSubscriber: NoSubscriberBehavior.Play } });
-let ffmpeg = null;
-let restartTimer = null;
-
-function startStream() {
-  clearTimeout(restartTimer);
-  ffmpeg?.kill("SIGKILL");
-  // ffmpeg folgt der Weiterleitung von laut.fm, verbindet bei Abbrüchen neu und liefert Ogg/Opus für Discord.
-  ffmpeg = spawn("ffmpeg", [
-    "-hide_banner", "-loglevel", "error",
-    "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_on_network_error", "1", "-reconnect_delay_max", "10",
-    "-i", STREAM, "-vn", "-c:a", "libopus", "-b:a", "96k", "-ar", "48000", "-ac", "2", "-f", "ogg", "pipe:1",
-  ], { stdio: ["ignore", "pipe", "pipe"] });
-  ffmpeg.stderr.on("data", (d) => log("[ffmpeg]", String(d).trim().slice(0, 300)));
-  ffmpeg.on("exit", (code) => { if (code !== null && code !== 0) log("[radio] ffmpeg beendet, Code", code); });
-  player.play(createAudioResource(ffmpeg.stdout, { inputType: StreamType.OggOpus }));
-  log("[radio] Stream gestartet:", STREAM);
-}
-function scheduleRestart(ms = 5000) {
-  clearTimeout(restartTimer);
-  restartTimer = setTimeout(startStream, ms);
-}
-player.on(AudioPlayerStatus.Idle, () => { log("[radio] Stream zu Ende – neu in 5 s"); scheduleRestart(); });
-player.on("error", (e) => { log("[radio] Player-Fehler:", e.message); scheduleRestart(); });
-
-let connection = null;
-async function joinRadio() {
-  try {
-    const channel = await client.channels.fetch(VOICE);
-    connection = joinVoiceChannel({
-      channelId: channel.id, guildId: channel.guild.id, adapterCreator: channel.guild.voiceAdapterCreator,
-      selfDeaf: true, selfMute: false,
-    });
-    connection.subscribe(player);
-    await entersState(connection, VoiceConnectionStatus.Ready, 30_000);
-    log(`[radio] im Sprachkanal #${channel.name}`);
-    lastVoiceStatus = null;
-    updateVoiceStatus();
-    connection.on(VoiceConnectionStatus.Disconnected, async () => {
-      try {
-        // Kurzer Wechsel (z. B. Server-Region): Discord verbindet selbst neu.
-        await Promise.race([
-          entersState(connection, VoiceConnectionStatus.Signalling, 5_000),
-          entersState(connection, VoiceConnectionStatus.Connecting, 5_000),
-        ]);
-      } catch {
-        log("[radio] getrennt – trete neu bei");
-        try { connection.destroy(); } catch {}
-        setTimeout(joinRadio, 5_000);
-      }
-    });
-  } catch (e) {
-    log("[radio] Beitritt fehlgeschlagen:", e.message, "– neuer Versuch in 30 s");
-    try { connection?.destroy(); } catch {}
-    setTimeout(joinRadio, 30_000);
-  }
-}
 
 /* ---------- Status: laufender Song und Hinweise ---------- */
 /** Der laufende Song: zuerst von der Website (mit Cover, Verlauf, Hörern), sonst direkt von laut.fm. */
@@ -195,25 +130,8 @@ async function updateNowPlaying() {
   } catch (e) { log("[läuft-gerade] Karte nicht aktualisiert:", e.message); }
 }
 
-/* Kanalstatus des Sprachkanals: immer der laufende Song, bei jedem Wechsel neu. */
-let lastVoiceStatus = null;
-async function updateVoiceStatus() {
-  if (!VOICE) return;
-  const song = await currentSong();
-  const status = song ? `🎵 ${song}` : "📻 VoltFM – live auf voltfm.xyz";
-  if (status === lastVoiceStatus) return;
-  try {
-    await client.rest.put(`/channels/${VOICE}/voice-status`, { body: { status: status.slice(0, 500) } });
-    lastVoiceStatus = status;
-    log("[radio] Kanalstatus:", status);
-  } catch (e) {
-    log("[radio] Kanalstatus nicht gesetzt:", e.message);
-  }
-}
-
 const ROTATION = [
   async () => { const s = await currentSong(); return s && { type: ActivityType.Listening, name: s }; },
-  async () => VOICE ? { type: ActivityType.Custom, name: "Status", state: "🔊 Live im Sprachkanal „Radio hören“" } : null,
   async () => ({ type: ActivityType.Custom, name: "Status", state: "📻 Rund um die Uhr live auf voltfm.xyz" }),
   async () => ({ type: ActivityType.Custom, name: "Status", state: "📰 Neues gibt's auf voltfm.xyz/news" }),
 ];
@@ -314,20 +232,10 @@ client.on(Events.InteractionCreate, async (interaction) => {
   }
 });
 
-/* Wird der Bot aus dem Kanal geworfen oder verschoben: zurück in den Radio-Kanal. */
-client.on(Events.VoiceStateUpdate, (oldState, newState) => {
-  if (newState.id !== client.user.id || newState.guild.id !== GUILD) return;
-  if (newState.channelId !== VOICE && oldState.channelId === VOICE) {
-    log("[radio] aus dem Kanal entfernt – zurück in 10 s");
-    setTimeout(() => { try { connection?.destroy(); } catch {} joinRadio(); }, 10_000);
-  }
-});
-
 client.once(Events.ClientReady, async (c) => {
   log(`VoltFM Zentrale online als ${c.user.tag}`);
   tick(); setInterval(tick, 30_000);
   if (ROLES.length || Object.keys(USER_ROLES).length) { sweep(); setInterval(sweep, 6 * 60 * 60 * 1000); }
-  if (VOICE) { startStream(); joinRadio(); setInterval(updateVoiceStatus, 15_000); }
   if (LIVE_CHANNEL) {
     // Legt /live an oder aktualisiert ihn; andere Befehle dieser App bleiben unberührt.
     try { await c.application.commands.create(LIVE_COMMAND, GUILD); log("[live] Befehl /live bereit"); }
@@ -336,6 +244,6 @@ client.once(Events.ClientReady, async (c) => {
   if (NOW_CHANNEL) { await adoptNowMessage(); updateNowPlaying(); setInterval(updateNowPlaying, 15_000); }
 });
 
-process.on("SIGTERM", () => { try { connection?.destroy(); } catch {} ffmpeg?.kill("SIGKILL"); client.destroy(); process.exit(0); });
+process.on("SIGTERM", () => { client.destroy(); process.exit(0); });
 process.on("unhandledRejection", (e) => log("unbehandelt:", e?.message ?? e));
 await client.login(TOKEN);
