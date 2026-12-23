@@ -396,6 +396,10 @@ export interface Greeting {
   createdAt: Date;
   reviewedAt?: Date;
   reviewedBy?: string;
+  /** Wann der Gruss in den Discord ging, und die Nachricht dazu (services/discord/greetings.ts). */
+  discordPostedAt?: Date | null;
+  discordMessageId?: string;
+  discordAttempts?: number;
 }
 
 /**
