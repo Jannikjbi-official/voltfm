@@ -208,7 +208,7 @@ async function updateVoiceStatus() {
 
 const ROTATION = [
   async () => { const s = await currentSong(); return s && { type: ActivityType.Listening, name: s }; },
-  async () => ({ type: ActivityType.Custom, name: "Status", state: "🔊 Live im Sprachkanal „Radio hören“" }),
+  async () => VOICE ? { type: ActivityType.Custom, name: "Status", state: "🔊 Live im Sprachkanal „Radio hören“" } : null,
   async () => ({ type: ActivityType.Custom, name: "Status", state: "📻 Rund um die Uhr live auf voltfm.xyz" }),
   async () => ({ type: ActivityType.Custom, name: "Status", state: "📰 Neues gibt's auf voltfm.xyz/news" }),
 ];
