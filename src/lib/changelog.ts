@@ -15,14 +15,16 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: "2026-12-23",
-    title: "Grüße im Discord, /live und Player-Schalter",
+    title: "Grüße im Discord, /live, Ankündigungen und Player-Schalter",
     items: [
       "Freigegebene Grüße stehen jetzt auch in unserem Discord, im Kanal #grüße. Wird ein Gruß gelöscht oder doch abgelehnt, verschwindet er dort ebenfalls.",
-      "Neu im Discord: Mit /live meldet sich unser Team on air. Der Bot kündigt das in #on-air an, mit Discord-Profilbild und auf Wunsch dem Thema der Sendung. Wer die Rolle Live-Ping hat, bekommt Bescheid.",
-      "News im Discord kommen jetzt immer mit Banner: dem Titelbild des Beitrags, sonst unserem VoltFM-Banner. Unter jedem Beitrag in #sender-news und #ankündigungen kannst du direkt mit unseren eigenen VoltFM-Emojis reagieren.",
-      "Ankündigungen im Discord schreibt die Senderleitung jetzt mit /ankuendigung, als Karte und mit Ping nur für die Rolle, die es betrifft.",
-      "Unser Bot VoltFM Zentrale geht nicht mehr in den Sprachkanal und kümmert sich nur noch um die Karte in #läuft-gerade. Das Radio im Sprachkanal spielt weiter unser Bot VoltFM Radio.",
+      "Neu im Discord: /live für unser Team. Mit /live start kündigt der Bot in #on-air an, wer gerade moderiert, als große Karte mit Discord-Profilbild, dem Thema der Sendung und dem Song, der gerade läuft. Wer die Rolle Live-Ping hat, bekommt Bescheid.",
+      "Mit /live planen kündigt das Team eine Sendung vorher an. Dazu legt der Bot ein Event im Discord an, bei dem du auf „Interessiert“ klicken kannst und zum Start erinnert wirst. Mit /live ende wird aus der Live-Karte „Sendung vorbei“, mit Beginn und Ende der Sendung. Das Event startet und endet dabei von selbst.",
+      "Ankündigungen schreibt die Senderleitung jetzt mit /ankuendigung, als Karte mit unserem Banner und mit Ping nur für die Rolle, die es betrifft. Sie landen in #ankündigungen. In #sender-news stehen weiterhin nur die Beiträge von voltfm.xyz, automatisch.",
+      "News im Discord kommen immer mit Banner: dem Titelbild des Beitrags, sonst unserem VoltFM-Banner. Unter jedem Beitrag in #sender-news und #ankündigungen kannst du direkt mit unseren eigenen VoltFM-Emojis reagieren.",
+      "Unser Bot VoltFM Zentrale geht nicht mehr in den Sprachkanal und kümmert sich nur noch um die Karte in #läuft-gerade, um /live und um Ankündigungen. Das Radio im Sprachkanal spielt weiter unser Bot VoltFM Radio.",
       "Ob das Radio direkt hier auf der Seite spielt oder der Play-Knopf zum Webplayer von lautstation.de führt, können wir jetzt im Admin umschalten. Datenschutz, FAQ und Impressum beschreiben automatisch, was gerade gilt.",
+      "Neue Events: Heiligabend 12 bis 24 Uhr „Besinnlich mit Liliya“, am 1. Weihnachtstag 12 bis 24 Uhr „jannikjbi live“.",
     ],
   },
   {
