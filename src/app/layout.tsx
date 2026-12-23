@@ -15,6 +15,7 @@ import { StickyPlayer } from "@/components/radio/sticky-player";
 import { getRadioSnapshot } from "@/services/radio";
 import { getAccountAvatar } from "@/services/content/account";
 import { getStreamUrl } from "@/services/radio/stream";
+import { isPlayerEmbedded } from "@/services/settings/player";
 import { announceDueArticles } from "@/services/discord/news";
 import { postDueGreetings } from "@/services/discord/greetings";
 import { buildMainNav, buildMoreNav, site } from "@/lib/site";
@@ -91,13 +92,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   // Both resolved on the server: the radio snapshot so the first paint already
   // shows what is on air, and the theme so the correct colours are in the HTML
   // itself — no inline script, no flash, no hydration mismatch.
-  const [snapshot, cookieStore, account] = await Promise.all([
+  const [snapshot, cookieStore, account, playerEmbedded] = await Promise.all([
     getRadioSnapshot(),
     cookies(),
     /* Das Kontobild kommt vom Server: Bei einer Anmeldung per Benutzername ist
        `user.image` leer, das Bild liegt dann am Moderatorenprofil. Der
        Client-Baustein kann das nicht nachschlagen. */
     getAccountAvatar(),
+    /* Player auf der Seite oder Link zu lautstation.de: Admin → Einstellungen. */
+    isPlayerEmbedded(),
   ]);
   const theme = normalizeTheme(cookieStore.get(THEME_COOKIE)?.value);
 
@@ -115,7 +118,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="bg-background text-foreground">
         <ThemeProvider initialTheme={theme}>
           <Providers>
-            <RadioPlayerProvider streamUrl={getStreamUrl()} initialSnapshot={snapshot}>
+            <RadioPlayerProvider streamUrl={getStreamUrl()} initialSnapshot={snapshot} embedAllowed={playerEmbedded}>
               {/* Im Admin ohne Kopfzeile, Footer und Player — siehe SiteChrome. */}
               <SiteChrome
                 header={<Header nav={buildMainNav()} more={buildMoreNav()} festive={isChristmasSeason() && !isChristmasDecorPaused()} account={account} />}

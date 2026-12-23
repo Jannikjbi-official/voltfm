@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/common/page-header";
-import { operator, radio, site } from "@/lib/site";
+import { operator, site } from "@/lib/site";
+import { isPlayerEmbedded } from "@/services/settings/player";
 
 export const metadata: Metadata = {
   title: "Datenschutz",
@@ -54,7 +55,8 @@ function Contents({ sections }: { sections: readonly { id: string; label: string
   );
 }
 
-export default function DatenschutzPage() {
+export default async function DatenschutzPage() {
+  const embedded = await isPlayerEmbedded();
   return (
     <>
       <PageHeader
@@ -125,9 +127,9 @@ export default function DatenschutzPage() {
               </p>
 
               <h2 id="livestream-und-sendedaten-laut-fm">Livestream und Sendedaten (laut.fm)</h2>
-              {/* Folgt dem Schalter radio.embedAllowed: Die Erklaerung muss
+              {/* Folgt dem Player-Schalter (src/services/settings/player.ts): Die Erklaerung muss
                   beschreiben, was die Seite gerade tatsaechlich tut. */}
-              {radio.embedAllowed ? (
+              {embedded ? (
                 <p>
                   Das Programm von VoltFM wird von der laut.fm GmbH ausgestrahlt.
                   Abgespielt wird es <strong>direkt auf dieser Website</strong>, in
@@ -162,7 +164,7 @@ export default function DatenschutzPage() {
                 Apple erfährt dabei nicht, dass du die Seite besuchst.
               </p>
 
-              {radio.embedAllowed ? (
+              {embedded ? (
                 <>
                   <h3>2. Das Abspielen (Verbindung zu laut.fm)</h3>
                   <p>

@@ -9,6 +9,8 @@ import { formatDateTime } from "@/lib/format";
 import { AdminPageHeader, AdminPanel, DataList, StatusBadge } from "@/components/admin/admin-ui";
 import { getDirectoryFormValues } from "@/services/settings/listings";
 import { ListingForm } from "./listing-form";
+import { getPlayerSetting } from "@/services/settings/player";
+import { PlayerForm } from "./player-form";
 
 export const metadata: Metadata = { title: "Einstellungen · Admin", robots: { index: false } };
 export const dynamic = "force-dynamic";
@@ -80,7 +82,7 @@ export default async function AdminSettingsPage() {
     <>
       <AdminPageHeader
         title="Einstellungen"
-        description="Aktive Konfiguration. Bis auf die Verzeichnis-Links kommt alles aus Environment-Variablen."
+        description="Aktive Konfiguration. Bis auf den Player und die Verzeichnis-Links kommt alles aus Environment-Variablen."
       />
 
       <div className="grid grid-cols-1 items-start gap-2 xl:grid-cols-2">
@@ -111,6 +113,14 @@ export default async function AdminSettingsPage() {
               value: <span className="font-mono text-xs break-all">{row.value}</span>,
             }))}
           />
+        </AdminPanel>
+
+        <AdminPanel
+          title="Player"
+          titleId="settings-player"
+          description="Spielt das Radio direkt auf der Seite, oder führt der Play-Knopf zu lautstation.de? Gilt sofort, ohne neues Deployment."
+        >
+          <PlayerForm {...await getPlayerSetting()} />
         </AdminPanel>
 
         <AdminPanel

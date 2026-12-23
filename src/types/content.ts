@@ -312,6 +312,8 @@ export interface SettingsDoc {
   announcement?: { active: boolean; text: string; href?: string };
   /** Links zu VoltFM in Radio-Verzeichnissen (src/lib/listings.ts). "" = bewusst kein Link. */
   listings?: Partial<Record<DirectoryId, string>>;
+  /** Player auf der Seite (src/services/settings/player.ts). Fehlt = an, false = Link zu lautstation.de. */
+  playerEnabled?: boolean;
   updatedAt: Date;
 }
 

@@ -23,8 +23,10 @@ import { COVER_PIXELS, coverSrc } from "./cover-url";
  *
  * Two things gate playback:
  *
- * 1. `radio.embedAllowed` — laut.fm's terms forbid embedding their stream, so
+ * 1. `embedAllowed` — laut.fm's terms forbid embedding their stream, so
  *    while it is false nothing is ever connected and "play" becomes a link-out.
+ *    Kommt vom Server (src/services/settings/player.ts): Umgebungsvariable und
+ *    Schalter im Admin.
  * 2. The listener's consent — connecting sends their IP address to a third
  *    party, so the first play asks first and remembers the answer.
  *
@@ -115,10 +117,12 @@ const PlayerContext = createContext<PlayerContextValue | null>(null);
 export function RadioPlayerProvider({
   streamUrl,
   initialSnapshot,
+  embedAllowed,
   children,
 }: {
   streamUrl: string;
   initialSnapshot: RadioSnapshot | null;
+  embedAllowed: boolean;
   children: React.ReactNode;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -267,7 +271,7 @@ export function RadioPlayerProvider({
   }, [openExternal, rememberLeave]);
 
   const play = useCallback(() => {
-    if (!radio.embedAllowed) {
+    if (!embedAllowed) {
       openStream();
       return;
     }
@@ -277,7 +281,7 @@ export function RadioPlayerProvider({
       return;
     }
     connect();
-  }, [connect, consent, openStream]);
+  }, [connect, consent, embedAllowed, openStream]);
 
   const pause = useCallback(() => pauseAudio(), [pauseAudio]);
 
@@ -395,7 +399,7 @@ export function RadioPlayerProvider({
   const showName = snapshot?.currentShow?.name ?? null;
 
   useEffect(() => {
-    if (!radio.embedAllowed || !("mediaSession" in navigator)) return;
+    if (!embedAllowed || !("mediaSession" in navigator)) return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track?.title ?? `${site.name} Livestream`,
       artist: track?.artist ?? site.tagline,
@@ -407,16 +411,16 @@ export function RadioPlayerProvider({
           }))
         : [FALLBACK_ARTWORK],
     });
-  }, [track?.title, track?.artist, track?.coverUrl, showName]);
+  }, [embedAllowed, track?.title, track?.artist, track?.coverUrl, showName]);
 
   useEffect(() => {
-    if (!radio.embedAllowed || !("mediaSession" in navigator)) return;
+    if (!embedAllowed || !("mediaSession" in navigator)) return;
     navigator.mediaSession.playbackState =
       status === "playing" || status === "connecting" ? "playing" : status === "paused" ? "paused" : "none";
-  }, [status]);
+  }, [embedAllowed, status]);
 
   useEffect(() => {
-    if (!radio.embedAllowed || !("mediaSession" in navigator)) return;
+    if (!embedAllowed || !("mediaSession" in navigator)) return;
     const session = navigator.mediaSession;
     const handlers: [MediaSessionAction, MediaSessionActionHandler | null][] = [
       ["play", () => play()],
@@ -446,7 +450,7 @@ export function RadioPlayerProvider({
         }
       }
     };
-  }, [play, pause, disconnect]);
+  }, [embedAllowed, play, pause, disconnect]);
 
   const value = useMemo<PlayerContextValue>(
     () => ({
@@ -457,7 +461,7 @@ export function RadioPlayerProvider({
       volumeSupported,
       snapshot,
       error,
-      embedAllowed: radio.embedAllowed,
+      embedAllowed,
       externalUrl: radio.externalUrl,
       consent,
       grantConsent,
@@ -478,6 +482,7 @@ export function RadioPlayerProvider({
       volumeSupported,
       snapshot,
       error,
+      embedAllowed,
       consent,
       grantConsent,
       revokeConsent,
@@ -495,7 +500,7 @@ export function RadioPlayerProvider({
     <PlayerContext.Provider value={value}>
       {/* No audio element at all while embedding is switched off: nothing can
           then accidentally open a connection to the stream provider. */}
-      {radio.embedAllowed && (
+      {embedAllowed && (
         <audio
           ref={audioRef}
           preload="none"
