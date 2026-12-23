@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/common/empty-state";
 import { listHosts, listTimeline } from "@/services/content";
 import { cn } from "@heroui/react";
 import { Breadcrumbs } from "@/components/common/breadcrumbs";
+import { ListeningSection } from "@/components/stats/listening-section";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -116,6 +117,9 @@ export default async function UeberUnsPage() {
           </div>
         </div>
       </section>
+
+      {/* --- Wer zuhört: Hörstunden und Hörer aus der laut.fm-Statistik ------- */}
+      <ListeningSection />
 
       {/* --- Zeitleiste ------------------------------------------------------ */}
       <section className="shell pt-12 sm:pt-16">

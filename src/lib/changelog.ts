@@ -25,6 +25,7 @@ export const changelog: ChangelogEntry[] = [
       "Unser Bot VoltFM Zentrale geht nicht mehr in den Sprachkanal und kümmert sich nur noch um die Karte in #läuft-gerade, um /live und um Ankündigungen. Das Radio im Sprachkanal spielt weiter unser Bot VoltFM Radio.",
       "Ob das Radio direkt hier auf der Seite spielt oder der Play-Knopf zum Webplayer von lautstation.de führt, können wir jetzt im Admin umschalten. Datenschutz, FAQ und Impressum beschreiben automatisch, was gerade gilt.",
       "Richtiggestellt: VoltFM gibt es seit März 2022, nicht seit Januar 2021. So steht es in unserer laut.fm-Statistik, und so steht es jetzt auch überall auf der Seite, in Über uns, Presse, FAQ und der Zeitleiste. Den Geburtstag feiern wir deshalb künftig im März.",
+      "Neu auf Über uns: „Wer zuhört“, unsere Hörstunden und Hörer für jeden Monat seit März 2022, als Diagramm und als Tabelle. 2026 kamen fast doppelt so viele Hörstunden zusammen wie 2025, und der Dezember ist schon jetzt unser stärkster Monat. Auch im Pressebereich stehen jetzt Hörstunden und Rekordmonat.",
       "Neue Events: Heiligabend 12 bis 24 Uhr „Besinnlich mit Liliya“, am 1. Weihnachtstag 12 bis 24 Uhr „jannikjbi live“.",
     ],
   },

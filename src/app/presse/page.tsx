@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/common/button-link";
 import { Icon, DiscordIcon, DownloadIcon } from "@/lib/icons";
 import { listHosts } from "@/services/content";
 import { operator, radio, site } from "@/lib/site";
+import { formatStat, monthLabel, summarizeListening } from "@/lib/listening-stats";
 
 export const metadata: Metadata = {
   title: "Presse",
@@ -20,9 +21,10 @@ export const revalidate = 3600;
 export default async function PressePage() {
   const hosts = await listHosts();
 
-  /* Nur belegbare Angaben. Hörerzahlen stehen bewusst nicht dabei: Die
-     schwanken stündlich, und eine Momentaufnahme wäre als Kennzahl
-     irreführend. */
+  /* Nur belegbare Angaben. Keine Hörerzahl als Momentaufnahme (die schwankt
+     stündlich), sondern Monatssummen aus der laut.fm-Statistik
+     (src/lib/listening-stats.ts); der Verlauf steht auf /ueber-uns. */
+  const listening = summarizeListening();
   const facts = [
     { label: "Gegründet", value: "März 2022" },
     { label: "Sitz", value: "Hamburg" },
@@ -30,6 +32,8 @@ export default async function PressePage() {
     { label: "Sendebetrieb", value: "24 / 7" },
     { label: "Ausstrahlung", value: radio.providerName },
     { label: "Finanzierung", value: "nicht-kommerziell" },
+    { label: `Hörstunden ${listening.year}`, value: formatStat(listening.hoursThisYear) },
+    { label: `Rekordmonat ${monthLabel(listening.recordHours.month, { short: true, running: false })}`, value: `${formatStat(listening.recordHours.hours)} h` },
   ];
 
   return (
