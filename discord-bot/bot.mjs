@@ -474,8 +474,15 @@ client.on(Events.InteractionCreate, async (interaction) => {
 /* ---------- /ankuendigung: Ankündigung als Karte, Text kommt aus einem Formular ---------- */
 const ANNOUNCE_TITLE_MAX = 200;
 const ANNOUNCE_TEXT_MAX = 3500;
-/** Unter jeder Ankündigung, wie bei den News: das VoltFM-Banner (src/app/opengraph-image.png). */
+/** Unter jeder Ankündigung ohne eigenes Banner, wie bei den News: das VoltFM-Banner (src/app/opengraph-image.png). */
 const ANNOUNCE_BANNER = { url: "https://voltfm.xyz/opengraph-image.png", alt: "VoltFM: Dein Sound. Deine Community. Dein Radio." };
+
+/** Eigenes Banner: erlaubte Bildarten mit Dateiendung, höchstens so groß wie ein Upload des Bots sein darf. */
+const BANNER_TYPES = { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif" };
+const BANNER_MAX_BYTES = 10 * 1024 * 1024;
+/** Hochgeladene Banner, bis das Formular abgeschickt ist (Schlüssel: ID des Befehls). In die customId passt die Adresse nicht. */
+const pendingBanners = new Map();
+const PENDING_BANNER_MS = 24 * 60 * 60_000;
 
 const ANNOUNCE_COMMAND = {
   name: "ankuendigung",
@@ -489,6 +496,7 @@ const ANNOUNCE_COMMAND = {
       ] },
     { type: 7, name: "kanal", description: "Wohin (leer lassen = #ankündigungen)", required: false,
       channel_types: [ChannelType.GuildText, ChannelType.GuildAnnouncement] },
+    { type: 11, name: "banner", description: "Eigenes Banner hochladen (leer lassen = VoltFM-Banner)", required: false },
   ],
 };
 
@@ -506,15 +514,25 @@ function announcePing(value) {
   return { text: null, allowed: { parse: [] } };
 }
 
-function announcementCard(title, text, ping) {
+/** Lädt das eigene Banner von Discord, damit es fest an der Ankündigung hängt: Die Adresse aus dem Befehl läuft ab. */
+async function loadBanner(banner) {
+  const r = await fetch(banner.url, { signal: AbortSignal.timeout(20_000) });
+  if (!r.ok) throw new Error(`Banner nicht geladen (${r.status})`);
+  return { name: `banner.${BANNER_TYPES[banner.type]}`, contentType: banner.type, data: Buffer.from(await r.arrayBuffer()) };
+}
+
+/** `file` ist das eigene Banner; ohne kommt das VoltFM-Banner darunter. */
+function announcementCard(title, text, ping, file) {
+  const banner = file ? { url: `attachment://${file.name}`, alt: `Banner zur Ankündigung: ${title}` } : ANNOUNCE_BANNER;
   return {
     flags: 1 << 15,
     allowed_mentions: ping.allowed,
+    ...(file ? { attachments: [{ id: 0, filename: file.name }] } : {}),
     components: [
       ...(ping.text ? [{ type: 10, content: ping.text }] : []),
       { type: 17, accent_color: 0xffd60a, components: [
         { type: 10, content: `# ${title}\n${text}` },
-        { type: 12, items: [{ media: { url: ANNOUNCE_BANNER.url }, description: ANNOUNCE_BANNER.alt }] },
+        { type: 12, items: [{ media: { url: banner.url }, description: banner.alt }] },
       ] },
     ],
   };
@@ -530,8 +548,16 @@ async function handleAnnounceCommand(interaction) {
     return reply(`In <#${channelId}> kommen nur die Beiträge der Website, automatisch. Lass den Kanal leer, dann geht es nach <#${ANNOUNCE_CHANNEL}>.`);
   }
   const ping = interaction.options.getString("ping") ?? "none";
+  const upload = interaction.options.getAttachment("banner");
+  if (upload) {
+    const type = (upload.contentType ?? "").split(";")[0].trim().toLowerCase();
+    if (!Object.hasOwn(BANNER_TYPES, type)) return reply("Das Banner muss ein Bild sein: PNG, JPG, WebP oder GIF.");
+    if (upload.size > BANNER_MAX_BYTES) return reply("Das Banner ist zu groß, höchstens 10 MB.");
+    for (const [id, b] of pendingBanners) if (Date.now() - b.at > PENDING_BANNER_MS) pendingBanners.delete(id);
+    pendingBanners.set(interaction.id, { url: upload.url, type, at: Date.now() });
+  }
   const modal = new ModalBuilder()
-    .setCustomId(`ankuendigung:${channelId}:${ping}`)
+    .setCustomId(`ankuendigung:${channelId}:${ping}${upload ? `:${interaction.id}` : ""}`)
     .setTitle("Ankündigung")
     .addComponents(
       new ActionRowBuilder().addComponents(new TextInputBuilder()
@@ -546,7 +572,7 @@ async function handleAnnounceCommand(interaction) {
 }
 
 async function handleAnnounceSubmit(interaction) {
-  const [, channelId, pingValue] = interaction.customId.split(":");
+  const [, channelId, pingValue, bannerId] = interaction.customId.split(":");
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   if (interaction.guildId !== GUILD || !mayAnnounce(interaction)) {
     return interaction.editReply("Ankündigungen posten kann nur die Leitung.");
@@ -559,7 +585,23 @@ async function handleAnnounceSubmit(interaction) {
     const title = interaction.fields.getTextInputValue("titel").trim();
     const text = interaction.fields.getTextInputValue("text").trim();
     const ping = announcePing(pingValue);
-    const message = await client.rest.post(`/channels/${channelId}/messages`, { body: announcementCard(title, text, ping) });
+    let file = null;
+    if (bannerId) {
+      try {
+        const banner = pendingBanners.get(bannerId);
+        if (!banner) throw new Error("Banner nicht mehr vorgemerkt (Neustart?)");
+        file = await loadBanner(banner);
+      } catch (e) {
+        // Lieber gar nicht posten als mit dem falschen Banner. Der getippte Text geht zurück, damit er nicht weg ist.
+        log("[ankündigung] Banner fehlt:", e.message);
+        return await interaction.editReply({
+          content: "Dein Banner ließ sich nicht laden, deshalb ist nichts gepostet. Ruf /ankuendigung bitte noch mal auf und lade es neu hoch. Dein Text hängt hier an.",
+          files: [{ attachment: Buffer.from(`${title}\n\n${text}\n`), name: "ankuendigung.txt" }],
+        });
+      }
+    }
+    const message = await client.rest.post(`/channels/${channelId}/messages`, { body: announcementCard(title, text, ping, file), ...(file ? { files: [file] } : {}) });
+    if (bannerId) pendingBanners.delete(bannerId);
     log(`[ankündigung] ${interaction.user.tag} in #${channel.name}: ${title}${ping.text ? ` (Ping ${ping.text})` : ""}`);
     await interaction.editReply(`Gepostet: https://discord.com/channels/${GUILD}/${channelId}/${message.id}`);
   } catch (e) {
