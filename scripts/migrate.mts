@@ -34,6 +34,7 @@ import {
   UPDATE_OKTOBER_2026_ARTICLE,
   BEWERBUNGSPORTAL_ARTICLE,
   UMBAU_NOVEMBER_2026_ARTICLE,
+  WEIHNACHTEN_2026_ARTICLE,
 } from "./artikel.mjs";
 
 // Eine bereits gesetzte Umgebungsvariable gewinnt gegen die Dateien (Vercel).
@@ -1274,6 +1275,37 @@ const MIGRATIONS: Migration[] = [
         created += result.upsertedCount;
       }
       return `${created} Monate angelegt`;
+    },
+  },
+  {
+    name: "040-beitrag-frohe-weihnachten-2026",
+    /* Das Titelbild (das Weihnachtsbanner) liegt in public/titelbilder und
+       kommt erst mit dem Production-Deploy auf voltfm.xyz. Veröffentlicht geht
+       der Beitrag beim nächsten Seitenaufruf genau einmal nach #sender-news. */
+    productionOnly: true,
+    run: async (db, now) => {
+      const { source, ...rest } = WEIHNACHTEN_2026_ARTICLE;
+      const content = renderRichText(source);
+      const result = await db.collection("articles").updateOne(
+        { slug: rest.slug },
+        {
+          $setOnInsert: {
+            ...rest,
+            content,
+            contentSource: source,
+            status: "published" as const,
+            publishedAt: now,
+            readingTime: readingTime(content),
+            coverAlt: rest.coverAlt ?? "",
+            seoTitle: rest.title,
+            seoDescription: rest.excerpt,
+            createdAt: now,
+            updatedAt: now,
+          },
+        },
+        { upsert: true },
+      );
+      return result.upsertedCount ? `angelegt: /news/${rest.slug}` : "war schon da";
     },
   },
 ];
