@@ -500,9 +500,9 @@ Wenn dir etwas fehlt oder etwas nicht funktioniert, schreib es uns im [Discord](
 
 export const WEIHNACHTEN_2026_ARTICLE: SeedArticle = {
   slug: "frohe-weihnachten-2026",
-  title: "Frohe Weihnachten von VoltFM, und morgen zwölf Stunden live",
+  title: "Weihnachten bei VoltFM: Countdown, Grüße live und fünf Jahre in Zahlen",
   excerpt:
-    "Heiligabend bei VoltFM: Liliyas Special fällt wegen technischer Probleme aus, dafür ist jannikjbi am 1. Weihnachtstag von 12 bis 24 Uhr live. Dazu ein Blick zurück auf unser Jahr 2026.",
+    "Auf der Startseite steht jetzt eine Weihnachtsbühne, dein Gruß kann am 1. Weihnachtstag live vorgelesen werden, und wir schauen auf unsere Hörstunden seit 2022.",
   categorySlug: "in-eigener-sache",
   tags: ["Weihnachten", "In eigener Sache", "Sendung"],
   coverImage: "/titelbilder/weihnachten-2026.png",
@@ -510,37 +510,58 @@ export const WEIHNACHTEN_2026_ARTICLE: SeedArticle = {
     "Schwarzes Banner mit „Frohe Weihnachten“ und dem VoltFM-Logo, daneben ein Baum aus hellen Leisten mit gelben Lämpchen. Darunter: 25. Dez, jannikjbi live, 12–24 Uhr, live auf voltfm.xyz",
   authorName: "jannikjbi",
   featured: true,
-  source: `Moin zusammen,
+  source: `Zwischen Geschenkpapier und Weihnachtsessen haben wir auf voltfm.xyz noch ein paar Dinge eingebaut. Hier steht, was neu ist, wie du morgen mitmachen kannst und was das Jahr in Zahlen hergibt.
 
-heute ist Heiligabend. Wir wünschen dir und deinen Leuten ruhige, schöne Feiertage, ein bisschen Zeit für euch und gute Musik dazu. Egal, ob du heute mit der Familie feierst, mit Freunden oder ganz entspannt für dich: Schön, dass du bei uns reinhörst.
+## Kurz vorab: Heute keine Live-Sendung
 
-## Heute fällt „Besinnlich mit Liliya“ aus
+„Besinnlich mit Liliya“ hätte heute von 12 bis 24 Uhr laufen sollen. Die Technik spielt nicht mit, deshalb fällt die Sendung aus. Auf voltfm.xyz und im Discord-Sprachkanal läuft wie immer unsere Playlist.
 
-Eigentlich wollte Liliya heute zwölf Stunden für euch am Mikro sitzen, von 12 bis 24 Uhr, mit Ruhe, Einkehr und Dubstep. Wegen technischer Probleme müssen wir die Sendung leider absagen. Das tut uns leid, wir hatten uns selbst sehr darauf gefreut.
+## Die Weihnachtsbühne
 
-Das Radio läuft trotzdem den ganzen Tag weiter, rund um die Uhr. Du kannst also wie gewohnt auf voltfm.xyz reinhören.
+Bis zum 26. Dezember steht ganz oben auf der [Startseite](/) ein eigenes Display: ein Lichterbaum aus Leisten und Lämpchen, ein bisschen Schnee und die nächste Sendung mit einem Countdown, der bis auf die Sekunde runterzählt. Sobald die Sendung beginnt, springt die Anzeige auf „jetzt live“ und zeigt mit einem Balken, wie viel von der Sendung schon vorbei ist.
 
-## Morgen: zwölf Stunden jannikjbi
+Wer im Betriebssystem weniger Bewegung eingestellt hat, bekommt den Baum ohne Schnee und ohne Flackern.
 
-Am **Freitag, 25. Dezember, von 12 bis 24 Uhr** ist Jannik live bei VoltFM, zwölf Stunden am Stück. Auf unserer [Startseite](/) läuft schon der Countdown.
+## So landet dein Gruß in der Sendung
 
-Du willst in der Sendung gegrüßt werden? Schick deinen Gruß auf [voltfm.xyz/gruesse](/gruesse) und setz das Häkchen bei „In der Sendung vorlesen lassen“. Wir geben jeden Gruß vorher frei und können nicht jeden versprechen, aber wir geben uns Mühe.
+Neu ist ein Häkchen auf der [Grüße-Seite](/gruesse). Es erscheint immer dann, wenn eine Sendung läuft oder als Nächstes ansteht, morgen also für jannikjbi.
 
-Im [Discord](${DISCORD_URL}) gibt es zur Sendung ein Event. Klick dort auf „Interessiert“, dann erinnert dich Discord zum Start.
+1. Melde dich auf voltfm.xyz an.
+2. Schreib deinen Gruß, höchstens eine Zeile, ohne Links.
+3. Lass „In der Sendung vorlesen lassen“ angehakt und schick ihn ab.
+4. Wir schauen kurz drüber und geben ihn frei.
+5. Im Studio taucht er dann groß auf dem Bildschirm auf, und nach dem Vorlesen wird er abgehakt.
 
-## Unser Jahr 2026
+Dafür haben wir im Admin ein Sendungspult gebaut: Uhr, Restzeit, die freigegebenen Grüße in Lesegröße und die zuletzt gespielten Titel auf einen Blick. Es aktualisiert sich alle 20 Sekunden selbst, damit während der Sendung niemand klicken muss.
 
-Für uns war es ein besonderes Jahr. Im November haben wir unseren Discord komplett neu aufgebaut, kurz danach ist voltfm.xyz auf unseren eigenen Server umgezogen, mit neuem Design und vielen neuen Ecken: Grüße, die auf der Startseite mitlaufen, der Adventskalender und Ideen aus der Community unter [Mitmachen](/mitmachen).
+Versprechen können wir nicht jeden Gruß. Je früher er da ist, desto besser stehen die Chancen.
 
-Und ihr habt so viel zugehört wie noch nie. 2026 kamen fast doppelt so viele Hörstunden zusammen wie 2025, und der Dezember ist jetzt schon unser stärkster Monat seit dem Start im März 2022. Wie sich das über die Jahre entwickelt hat, siehst du auf [Über uns](/ueber-uns#wer-zuhoert).
+## Der 1. Weihnachtstag auf einen Blick
 
-Danke für jede Stunde, jeden Gruß und jede Idee, die ihr uns geschickt habt.
+| Sendung | jannikjbi live |
+| --- | --- |
+| Wann | Freitag, 25. Dezember, 12 bis 24 Uhr |
+| Hören | auf voltfm.xyz und im Sprachkanal in unserem [Discord](${DISCORD_URL}) |
+| Grüße | auf [/gruesse](/gruesse), mit Häkchen |
+| Erinnerung | Event im Discord, „Interessiert“ klicken |
 
-## Heute noch: Tür 24
+## Fünf Jahre in Hörstunden
 
-Im [Adventskalender](/advent) ist heute die letzte Tür dran. Falls du noch Türen offen hast, schau vorbei.
+Seit März 2022 schreiben wir mit, wie lange bei uns zugehört wird. So sieht das Jahr für Jahr aus:
 
-Frohe Weihnachten, kommt gut durch die Feiertage, und bis morgen im Radio.
+| Jahr | Hörstunden |
+| --- | --- |
+| 2022 (ab März) | 8.195 |
+| 2023 | 3.370 |
+| 2024 | 9.215 |
+| 2025 | 9.125 |
+| 2026 (bis 23. Dezember) | 17.630 |
 
-**Euer VoltFM-Team**`,
+2026 ist damit fast doppelt so stark wie 2025. Allein der Dezember kommt bis jetzt auf 3.025 Stunden, so viel wie kein Monat davor. Die Werte für jeden einzelnen Monat findest du unter [Wer zuhört](/ueber-uns#wer-zuhoert).
+
+## Zum Schluss
+
+Im [Adventskalender](/advent) wartet heute die letzte Tür. Und wenn dir für 2027 etwas einfällt, das bei VoltFM laufen oder auf der Seite stehen sollte: Unter [Mitmachen](/mitmachen) ist Platz dafür.
+
+Schöne Feiertage, und bis morgen um zwölf.`,
 };

@@ -1308,6 +1308,33 @@ const MIGRATIONS: Migration[] = [
       return result.upsertedCount ? `angelegt: /news/${rest.slug}` : "war schon da";
     },
   },
+  {
+    name: "041-beitrag-weihnachten-eigener-text",
+    /* Der Beitrag soll sich von der Ankündigung im Discord unterscheiden:
+       neuer Titel, Teaser und Text, gleicher Slug (Links bleiben gültig).
+       Angekündigt ist er schon, das bleibt so. */
+    productionOnly: true,
+    run: async (db, now) => {
+      const { source, slug, title, excerpt } = WEIHNACHTEN_2026_ARTICLE;
+      const content = renderRichText(source);
+      const result = await db.collection("articles").updateOne(
+        { slug },
+        {
+          $set: {
+            title,
+            excerpt,
+            content,
+            contentSource: source,
+            readingTime: readingTime(content),
+            seoTitle: title,
+            seoDescription: excerpt,
+            updatedAt: now,
+          },
+        },
+      );
+      return result.modifiedCount ? `neu gefasst: /news/${slug}` : "nichts geändert";
+    },
+  },
 ];
 
 /* --- Der Lauf ------------------------------------------------------------- */
