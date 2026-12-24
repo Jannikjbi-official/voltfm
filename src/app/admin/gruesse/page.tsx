@@ -70,6 +70,12 @@ function GreetingList({ items, empty }: { items: Greeting[]; empty: string }) {
                 <StatusBadge color={STATUS[item.status].color}>{STATUS[item.status].label}</StatusBadge>
               </div>
               <p className="mt-1.5 text-sm leading-relaxed break-words text-foreground/90">{item.text}</p>
+              {item.forShowTitle && (
+                <p className="mt-1 text-xs font-semibold text-accent-text">
+                  Für die Sendung: {item.forShowTitle}
+                  {item.readOnAirAt ? ", vorgelesen" : ""}
+                </p>
+              )}
               {item.reviewedBy && <p className="mt-1 text-xs text-muted">entschieden von {item.reviewedBy}</p>}
             </div>
             <div className="flex shrink-0 gap-1">

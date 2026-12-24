@@ -14,6 +14,15 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: "2026-12-24",
+    title: "Weihnachten auf der Startseite",
+    items: [
+      "Vom 24. bis 26. Dezember steht oben auf der Startseite eine Weihnachtsbühne: ein Lichterbaum wie auf unserem Banner, leiser Schnee und die nächste Sendung mit Countdown. Läuft die Sendung, zeigt sie „jetzt live“ und wie viel noch kommt.",
+      "Grüße in die Sendung: Auf /gruesse gibt es, solange eine Sendung läuft oder als Nächstes kommt, das Häkchen „In der Sendung vorlesen lassen“.",
+      "Neu im Admin unter Sender: das Sendungspult. Uhr, Restzeit, die Grüße für die laufende Sendung zum Freigeben und Abhaken, und was gerade lief. Es lädt sich alle 20 Sekunden neu.",
+    ],
+  },
+  {
     date: "2026-12-23",
     title: "Grüße im Discord, /live, Ankündigungen und Player-Schalter",
     items: [

@@ -21,6 +21,9 @@ import { MitmachenWidget } from "@/components/common/mitmachen-widget";
 import { GreetingsTicker } from "@/components/home/greetings-ticker";
 import { AdventTeaser } from "@/components/home/advent-teaser";
 import { getAdventState } from "@/lib/advent";
+import { getHolidayPhase } from "@/lib/christmas";
+import { ChristmasStage } from "@/components/home/christmas-stage";
+import { getFeaturedShow } from "@/services/content/featured-show";
 import { Icon, CheckIcon, DiscordIcon } from "@/lib/icons";
 
 export const metadata: Metadata = {
@@ -33,13 +36,14 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function HomePage() {
-  const [featured, latest, hosts, events, schedule] = await Promise.all([
+  const [featured, latest, hosts, events, schedule, show] = await Promise.all([
     getFeaturedArticle(),
     getLatestArticles(5),
     listHosts(),
     listEvents("upcoming"),
     // Nur geholt, wenn er auch gezeigt wird.
     features.schedule ? getSchedule() : Promise.resolve([]),
+    getFeaturedShow(),
   ]);
 
   // The featured article leads the news section, so keep it out of the grid.
@@ -47,6 +51,8 @@ export default async function HomePage() {
 
   const today = new Date().getDay();
   const advent = getAdventState();
+  const renderedAt = new Date();
+  const holiday = getHolidayPhase(renderedAt);
   const aid = getRadioAidSchedule();
   const todaySlots = groupByWeekday(schedule).find((d) => d.weekday === today)?.slots ?? [];
 
@@ -65,6 +71,9 @@ export default async function HomePage() {
           dateLabel={`${formatDayMonth(aid.start)}, ${formatTime(aid.start)} Uhr`}
         />
       )}
+
+      {/* Heiligabend und Weihnachten: die Buehne mit Baum und naechster Sendung. */}
+      {holiday !== "off" && <ChristmasStage phase={holiday} show={show} serverNow={renderedAt.getTime()} />}
 
       <CoverStage heading={site.tagline} />
 

@@ -297,6 +297,21 @@
   }
 }
 
+/* Schnee auf der Weihnachtsbuehne (components/home/christmas-stage.tsx). */
+@keyframes vfm-snow {
+  from {
+    top: -2%;
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(12px);
+  }
+  to {
+    top: 102%;
+    transform: translateX(-6px);
+  }
+}
+
 /* Remix Icon (src/lib/icons.tsx): 1.2em, weil die Symbole im Raster mehr
    Rand lassen als die alten Font-Awesome-Glyphen; mittig zur Schrift. */
 .vfm-icon {

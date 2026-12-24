@@ -27,7 +27,7 @@ export interface AdventState {
 }
 
 /** Jahr, Monat (1–12) und Tag in Senderzeit. */
-function berlinDate(now: Date): { year: number; month: number; day: number } {
+export function berlinDate(now: Date): { year: number; month: number; day: number } {
   const parts = Object.fromEntries(
     new Intl.DateTimeFormat("en-CA", {
       timeZone: "Europe/Berlin",

@@ -415,6 +415,12 @@ export interface Greeting {
   discordPostedAt?: Date | null;
   discordMessageId?: string;
   discordAttempts?: number;
+  /** Soll in dieser Sendung vorgelesen werden: Slug des Events (siehe services/content/featured-show.ts). */
+  forShow?: string;
+  /** Titel der Sendung beim Einschicken, fürs Admin. */
+  forShowTitle?: string;
+  /** Im Sendungspult als vorgelesen abgehakt. */
+  readOnAirAt?: Date | null;
 }
 
 /**

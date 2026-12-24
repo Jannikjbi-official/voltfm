@@ -17,6 +17,7 @@ import {
   IdeaIcon,
   PartnerIcon,
   SpotlightIcon,
+  StreamIcon,
   KeyIcon,
   CopyIcon,
   SendIcon,
@@ -68,6 +69,7 @@ export function adminNav(scheduleOn: boolean): AdminNavGroup[] {
     {
       label: "Sender",
       items: [
+        { href: "/admin/sendungspult", label: "Sendungspult", icon: StreamIcon, needs: { resource: "greeting", actions: ["moderate"] } },
         { href: "/admin/moderatoren", label: "Moderatoren", icon: MicIcon, needs: { resource: "host", actions: ["update"] } },
         {
           href: "/admin/programm",

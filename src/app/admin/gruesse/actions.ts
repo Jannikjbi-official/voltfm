@@ -22,6 +22,7 @@ async function moderator(): Promise<SessionUser | null> {
 
 function revalidate() {
   revalidatePath("/admin/gruesse");
+  revalidatePath("/admin/sendungspult");
   revalidatePath("/gruesse");
   revalidatePath("/");
 }
@@ -52,6 +53,17 @@ export async function approveGreeting(formData: FormData): Promise<void> {
 
 export async function rejectGreeting(formData: FormData): Promise<void> {
   await setStatus(formData, "rejected");
+}
+
+/** Im Sendungspult: vorgelesen abhaken oder wieder öffnen. */
+export async function toggleGreetingRead(formData: FormData): Promise<void> {
+  const user = await moderator();
+  const id = String(formData.get("id") ?? "");
+  if (!user || !ObjectId.isValid(id)) return;
+  const read = formData.get("read") === "1";
+  await greetings().updateOne({ _id: new ObjectId(id) }, { $set: { readOnAirAt: read ? new Date() : null } });
+  revalidatePath("/admin/sendungspult");
+  revalidatePath("/admin/gruesse");
 }
 
 export async function deleteGreeting(formData: FormData): Promise<void> {

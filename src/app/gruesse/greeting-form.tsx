@@ -10,7 +10,7 @@ import { submitGreeting, type GreetingFormState } from "./actions";
 const initial: GreetingFormState = { status: "idle" };
 
 /** Das Formular fuer einen Gruss — Name und eine Zeile Text. */
-export function GreetingForm({ defaultName }: { defaultName: string }) {
+export function GreetingForm({ defaultName, show }: { defaultName: string; show?: { slug: string; title: string } | null }) {
   const [text, setText] = useState("");
   // Nach dem Abschicken das Feld leeren — im Action-Ablauf, nicht in einem Effekt.
   const [state, action, pending] = useActionState(async (prev: GreetingFormState, formData: FormData) => {
@@ -56,6 +56,15 @@ export function GreetingForm({ defaultName }: { defaultName: string }) {
           </span>
         </p>
       </div>
+      {show && (
+        <label className="well flex cursor-pointer items-start gap-3 rounded-[var(--radius)] border border-border px-4 py-3">
+          <input type="checkbox" name="sendung" value={show.slug} defaultChecked className="mt-1 size-4 accent-[var(--volt)]" />
+          <span className="text-sm">
+            <span className="font-semibold text-foreground">In der Sendung vorlesen lassen</span>
+            <span className="block text-muted">Für &bdquo;{show.title}&ldquo;. Wir können nicht jeden Gruß versprechen, geben uns aber Mühe.</span>
+          </span>
+        </label>
+      )}
       <div>
         <button type="submit" disabled={pending} className={buttonVariants({ variant: "primary" })}>
           <Icon icon={SendIcon} />

@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/session";
 import { formatDateTime } from "@/lib/format";
 import { listApprovedGreetings } from "@/services/content/greetings";
 import { GreetingForm } from "./greeting-form";
+import { getFeaturedShow } from "@/services/content/featured-show";
 import { deleteOwnGreeting } from "./actions";
 
 export const metadata: Metadata = {
@@ -32,7 +33,7 @@ async function ownGreetings(userId: string) {
 }
 
 export default async function GreetingsPage() {
-  const [user, approved] = await Promise.all([getCurrentUser(), listApprovedGreetings()]);
+  const [user, approved, show] = await Promise.all([getCurrentUser(), listApprovedGreetings(), getFeaturedShow()]);
   const mine = user ? await ownGreetings(user.id) : [];
   const profile = user as (typeof user & { username?: string | null }) | null;
 
@@ -74,11 +75,11 @@ export default async function GreetingsPage() {
           </div>
 
           <div className="flex flex-col gap-2 lg:col-span-5">
-            <div className="surface-card rounded-[var(--radius)] p-6 sm:p-8">
+            <div id="gruss-schicken" className="scroll-mt-24 surface-card rounded-[var(--radius)] p-6 sm:p-8">
               <h2 className="font-display text-3xl text-foreground">Schick einen Gruß</h2>
               {user ? (
                 <div className="mt-5">
-                  <GreetingForm defaultName={(profile?.name || profile?.username || "").slice(0, 32)} />
+                  <GreetingForm defaultName={(profile?.name || profile?.username || "").slice(0, 32)} show={show ? { slug: show.slug, title: show.title } : null} />
                 </div>
               ) : (
                 <div className="mt-4 flex flex-col items-start gap-4">

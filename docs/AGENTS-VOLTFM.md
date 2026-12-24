@@ -155,6 +155,7 @@ Nutzer darum bittet, weise auf § 6 Abs. 9 hin und biete den Schalter an.
 | RSS-Feed der News | `src/app/news/feed.xml/route.ts` |
 | Vorschläge und Playlist-Ideen aus/in Discord, öffentlich erst nach Freigabe | `src/lib/ideas.ts`, `src/services/discord/ideas.ts`, `/admin/ideen`, `/mitmachen` |
 | Freigegebene Grüße im Discord (#grüße), genau einmal, Löschen folgt | `src/services/discord/greetings.ts` |
+| Weihnachtsbühne (24.–26.12.) mit nächster Sendung und Countdown, Grüße „in die Sendung“, Sendungspult im Admin | `src/lib/christmas.ts`, `src/components/home/christmas-stage.tsx`, `src/services/content/featured-show.ts`, `/admin/sendungspult` |
 | Hörstunden und Hörer pro Monat („Wer zuhört“ auf /ueber-uns, Presse), im Admin gepflegt, Startbestand per Migration 039 | `src/lib/listening-stats.ts`, `src/services/content/listening.ts`, `/admin/hoererzahlen` |
 | Player auf der Seite oder Link zu lautstation.de, Schalter im Admin | `src/services/settings/player.ts`, Admin → Einstellungen → Player |
 | Bot „VoltFM Zentrale“: Song-Karte, Rollen, `/live start\|planen\|ende`, `/ankuendigung` (VoltFM-Banner oder eigenes per Upload), Reaktionen unter News | `discord-bot/bot.mjs`, Einstellungen in `docker-compose.yml` (Dienst `zentrale`) |

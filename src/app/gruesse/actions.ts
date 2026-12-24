@@ -8,6 +8,7 @@ import { z } from "zod";
 import { greetings } from "@/db/collections";
 import { getCurrentUser } from "@/lib/session";
 import { removeGreetingMessage } from "@/services/discord/greetings";
+import { getFeaturedShow } from "@/services/content/featured-show";
 import {
   GREETING_COOLDOWN_MS,
   GREETING_NAME_MAX,
@@ -72,12 +73,19 @@ export async function submitGreeting(_prev: GreetingFormState, formData: FormDat
       return { status: "error", message: "Nicht so schnell. In ein paar Minuten geht der nächste Gruß." };
     }
 
+    /* „In der Sendung vorlesen“ gilt nur für die Sendung, die gerade läuft oder
+       als Nächstes kommt. Ein alter oder erfundener Slug wird still ignoriert. */
+    const wanted = String(formData.get("sendung") ?? "").trim();
+    const show = wanted ? await getFeaturedShow() : null;
+    const forShow = show && show.slug === wanted ? { forShow: show.slug, forShowTitle: show.title } : {};
+
     await greetings().insertOne({
       text: parsed.data.text,
       name: parsed.data.name,
       userId: user.id,
       status: "pending",
       createdAt: new Date(),
+      ...forShow,
     });
   } catch (error) {
     console.error("[gruesse] Speichern fehlgeschlagen", error);
@@ -86,7 +94,13 @@ export async function submitGreeting(_prev: GreetingFormState, formData: FormDat
 
   revalidatePath("/gruesse");
   revalidatePath("/admin/gruesse");
-  return { status: "success", message: "Danke. Wir schauen kurz drüber, dann steht dein Gruß auf der Seite." };
+  revalidatePath("/admin/sendungspult");
+  return {
+    status: "success",
+    message: formData.get("sendung")
+      ? "Danke. Wir schauen kurz drüber, dann steht dein Gruß auf der Seite und liegt fürs Vorlesen in der Sendung bereit."
+      : "Danke. Wir schauen kurz drüber, dann steht dein Gruß auf der Seite.",
+  };
 }
 
 /** Den eigenen Gruss zurueckziehen — egal, ob er schon freigegeben ist. */
