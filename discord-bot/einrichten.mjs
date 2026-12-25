@@ -40,10 +40,17 @@ async function automod(i) {
   const zeilen = [];
   for (const r of regeln) {
     const alt = da.find((d) => d.name === r.name);
-    if (!alt && !an) continue;
+    // Wortregeln darf es mehrere geben, von allen anderen Arten nur eine. Eine fremde bleibt, wie sie ist, höchstens geht sie an.
+    const fremd = !alt && r.triggerType !== 1 && da.find((d) => d.triggerType === r.triggerType);
+    if (!alt && !an && !fremd?.enabled) continue;
     const { triggerType, ...rest } = r;
     const body = { ...rest, enabled: an, actions: [{ type: 1 }, ...(data.kanal.log ? [{ type: 2, metadata: { channel: data.kanal.log } }] : [])] };
     try {
+      if (fremd) {
+        if (!fremd.enabled) await fremd.setEnabled(true);
+        zeilen.push(an ? `✅ ${r.name}: Das übernimmt eure Regel „${plain(fremd.name)}“` : `🟢 „${plain(fremd.name)}“ ist eure eigene Regel und bleibt an`);
+        continue;
+      }
       await (alt ? alt.edit(body) : i.guild.autoModerationRules.create({ ...body, eventType: 1, triggerType }));
       zeilen.push(`${an ? "✅" : "⏹️"} ${r.name}`);
     } catch (e) { zeilen.push(`❌ ${r.name}: ${e.message.slice(0, 200)}`); }
