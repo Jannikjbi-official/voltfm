@@ -159,6 +159,7 @@ Nutzer darum bittet, weise auf § 6 Abs. 9 hin und biete den Schalter an.
 | Hörstunden und Hörer pro Monat („Wer zuhört“ auf /ueber-uns, Presse), im Admin gepflegt, Startbestand per Migration 039 | `src/lib/listening-stats.ts`, `src/services/content/listening.ts`, `/admin/hoererzahlen` |
 | Player auf der Seite oder Link zu lautstation.de, Schalter im Admin | `src/services/settings/player.ts`, Admin → Einstellungen → Player |
 | Bot „VoltFM Zentrale“: Song-Karte, Rollen, `/live start\|planen\|ende`, `/ankuendigung` (VoltFM-Banner oder eigenes per Upload), Reaktionen unter News | `discord-bot/bot.mjs`, Einstellungen in `docker-compose.yml` (Dienst `zentrale`) |
+| Alles Weitere an der Zentrale (Moderation, Log, Level, Tickets, Spiele, Alarme …), ein- und ausgeschaltet mit `/einrichten`, gespeichert in `/data/zentrale.json` | `discord-bot/funktionen.mjs` verbindet `moderation`, `community`, `spiele`, `alarme`, `einrichten`; Speicher und Helfer in `kern.mjs` |
 
 Eine neue Admin-Verwaltung ist normalerweise: Action-Datei schreiben, `FieldDef[]`
 definieren, `<EntityManager />` rendern. Kein eigenes Formular.

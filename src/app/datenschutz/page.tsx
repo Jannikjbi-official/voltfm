@@ -20,6 +20,7 @@ const SECTIONS = [
   { id: "gruesse", label: "Hörer-Grüße" },
   { id: "mitmach-widget", label: "Mitmach-Widget (VoltFM-Portal)" },
   { id: "vorschlaege-und-playlist-ideen", label: "Highlights aus dem Discord" },
+  { id: "discord-bot-zentrale", label: "Unser Discord-Bot „VoltFM Zentrale“" },
   { id: "bilder-und-uploads-uploadthing", label: "Bilder und Uploads (UploadThing)" },
   { id: "eingesetzte-dienste-auf-einen-blick", label: "Eingesetzte Dienste auf einen Blick" },
   { id: "keine-automatisierte-entscheidungsfindung", label: "Keine automatisierte Entscheidungsfindung" },
@@ -387,6 +388,33 @@ export default async function DatenschutzPage() {
                 jederzeit widersprechen, am einfachsten über das Kontaktformular.
               </p>
 
+              <h2 id="discord-bot-zentrale">Unser Discord-Bot &bdquo;VoltFM Zentrale&ldquo;</h2>
+              <p>
+                Auf unserem Discord-Server läuft unser eigener Bot. Welche seiner Funktionen
+                eingeschaltet sind, entscheidet das Team. Er verarbeitet dort Nachrichten,
+                um Kanalregeln durchzusetzen und Spiele auszuwerten. Auf unserem Server
+                speichert er zu deiner Discord-ID:
+              </p>
+              <ul>
+                <li>deine Punkte fürs Level, bis du den Discord verlässt,</li>
+                <li>Verwarnungen mit Grund, Zeitpunkt und wer sie ausgesprochen hat, höchstens 12 Monate,</li>
+                <li>deine Teilnahme an Gewinnspielen, bis 30 Tage nach dem Ende,</li>
+                <li>wer im Zählspiel zuletzt dran war.</li>
+              </ul>
+              <p>
+                Nachrichtentexte speichert er nicht auf unserem Server. In Kanälen auf Discord
+                stehen aber, je nach Einstellung: im Log für das Team Beitritte, Austritte,
+                Moderation sowie der Text bearbeiteter und gelöschter Nachrichten, im
+                Ticket-Protokoll der Verlauf geschlossener Tickets, im Starboard Nachrichten mit
+                vielen Sternen und im Vorschlagskanal deine Vorschläge. Wer in den als Falle
+                gekennzeichneten Kanal schreibt, wird automatisch vom Server geworfen und kann
+                danach wieder beitreten. Rechtsgrundlage ist für Spiele, Level, Tickets,
+                Vorschläge und Gewinnspiele Art. 6 Abs. 1 lit. b DSGVO, für Moderation, Log und
+                Starboard unser berechtigtes Interesse an einem sicheren und lebendigen Server
+                (Art. 6 Abs. 1 lit. f DSGVO). Auskunft oder Löschung bekommst du über ein Ticket
+                oder das Kontaktformular.
+              </p>
+
               <h2 id="bilder-und-uploads-uploadthing">Bilder und Uploads (UploadThing)</h2>
               <p>
                 Titel-, Cover- und Profilbilder liegen bei <strong>UploadThing</strong>
@@ -431,7 +459,7 @@ export default async function DatenschutzPage() {
                   </tr>
                   <tr>
                     <td>Discord Netherlands B.V.</td>
-                    <td>Anmeldung mit Discord, Profilbilder, Highlights, freigegebene Grüße</td>
+                    <td>Anmeldung mit Discord, Profilbilder, Highlights, freigegebene Grüße, unser Discord-Bot</td>
                     <td>Niederlande</td>
                   </tr>
                   <tr>

@@ -3,42 +3,33 @@
 // postet mit /ankuendigung Ankündigungen als Karte und reagiert in den News-Kanälen auf jeden Beitrag.
 // In Sprachkanäle geht sie nicht: Das Radio dort spielt ein anderer Bot.
 // Eine Gateway-Verbindung für alles.
+// Alles Weitere (Moderation, Level, Tickets, Spiele …) steht in funktionen.mjs und wird mit /einrichten eingeschaltet.
 import {
-  ActionRowBuilder, ActivityType, ChannelType, Client, Events, GatewayIntentBits, MessageFlags, ModalBuilder,
-  PermissionFlagsBits, TextInputBuilder, TextInputStyle,
+  ActionRowBuilder, ActivityType, ChannelType, Events, MessageFlags, ModalBuilder, TextInputBuilder, TextInputStyle,
 } from "discord.js";
+import { GUILD, LEITUNG as ANNOUNCE_ROLES, TOKEN, client, data, env, flush, hatRolle, list, log, md, plain } from "./kern.mjs";
+import { starten, vergessen } from "./funktionen.mjs";
 
-const env = (k, d = "") => (process.env[k] ?? d).trim().replace(/^['"]|['"]$/g, "");
-const TOKEN = env("DISCORD_BOT_TOKEN");
-const GUILD = env("GUILD_ID");
 const STATION = env("LAUTFM_STATION", "jannikjbi");
 const NOW_CHANNEL = env("NOW_PLAYING_CHANNEL_ID");
 const SITE_API = env("SITE_API_URL", "http://voltfm:3000");
 /** /live: Hier landet die Ankündigung, nur diese Rollen dürfen sie auslösen, diese Rolle wird angepingt. */
 const LIVE_CHANNEL = env("LIVE_CHANNEL_ID");
-const LIVE_ROLES = env("LIVE_ROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
+const LIVE_ROLES = list("LIVE_ROLE_IDS");
 const LIVE_PING = env("LIVE_PING_ROLE_ID");
 /** /ankuendigung: wer darf, wohin standardmäßig, welche Ping-Rollen zur Auswahl stehen ({"Name":"<rollen-id>"}). */
-const ANNOUNCE_ROLES = env("ANNOUNCE_ROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
 const ANNOUNCE_CHANNEL = env("ANNOUNCE_CHANNEL_ID");
 /** Hierhin postet /ankuendigung nie, z. B. #sender-news: Dort kommen nur die Beiträge der Website. */
-const ANNOUNCE_BLOCKED = env("ANNOUNCE_BLOCKED_CHANNEL_IDS").split(",").map((c) => c.trim()).filter(Boolean);
+const ANNOUNCE_BLOCKED = list("ANNOUNCE_BLOCKED_CHANNEL_IDS");
 let ANNOUNCE_PINGS = {};
 try { ANNOUNCE_PINGS = JSON.parse(process.env.ANNOUNCE_PINGS || "{}"); } catch { console.warn("ANNOUNCE_PINGS ist kein gültiges JSON"); }
 /** Unter jeden Beitrag in diesen Kanälen setzt der Bot diese Reaktionen. Eigene Server-Emojis als „name:id“. */
-const REACT_CHANNELS = env("REACT_CHANNEL_IDS").split(",").map((c) => c.trim()).filter(Boolean);
-const REACT_EMOJIS = env("REACT_EMOJIS").split(",").map((e) => e.trim()).filter(Boolean);
-const ROLES = env("AUTOROLE_IDS").split(",").map((r) => r.trim()).filter(Boolean);
+const REACT_CHANNELS = list("REACT_CHANNEL_IDS");
+const REACT_EMOJIS = list("REACT_EMOJIS");
+const ROLES = list("AUTOROLE_IDS");
 /** Feste Rollen für bestimmte Personen, z. B. {"<user-id>":["<rollen-id>"]} – beim Beitritt und beim Abgleich. */
 let USER_ROLES = {};
 try { USER_ROLES = JSON.parse(process.env.USER_ROLES || "{}"); } catch { console.warn("USER_ROLES ist kein gültiges JSON"); }
-const log = (...a) => console.log(new Date().toISOString(), ...a);
-
-if (!TOKEN) { console.warn("DISCORD_BOT_TOKEN fehlt – warte."); await new Promise(() => {}); }
-
-const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMembers, GatewayIntentBits.GuildMessages],
-});
 
 /* ---------- Status: laufender Song und Hinweise ---------- */
 /** Der laufende Song: zuerst von der Website (mit Cover, Verlauf, Hörern), sonst direkt von laut.fm. */
@@ -73,7 +64,6 @@ async function currentSong() {
 }
 
 /* ---------- #läuft-gerade: genau eine Karte, die bei jedem Songwechsel bearbeitet wird ---------- */
-const md = (t) => String(t ?? "").replace(/([\\*_`~|>#\[\]()-])/g, "\\$1");
 const unix = (iso) => Math.floor((Date.parse(iso) || Date.now()) / 1000);
 let nowMessageId = null;
 let lastCardKey = null;
@@ -160,7 +150,7 @@ async function tick() {
 /* ---------- Grundrolle für alle ---------- */
 async function giveRoles(member) {
   if (member.user.bot || member.guild.id !== GUILD) return false;
-  const wanted = [...ROLES, ...(USER_ROLES[member.id] ?? [])];
+  const wanted = [...ROLES, ...data.autorollen, ...(USER_ROLES[member.id] ?? [])];
   const missing = wanted.filter((r) => !member.roles.cache.has(r));
   if (!missing.length) return false;
   try { await member.roles.add(missing, "Automatische Rollen (VoltFM Zentrale)"); return true; }
@@ -170,6 +160,7 @@ async function sweep() {
   try {
     const guild = await client.guilds.fetch(GUILD);
     const members = await guild.members.fetch();
+    vergessen(members);
     let n = 0;
     for (const m of members.values()) if (await giveRoles(m)) n++;
     log(`[rollen] ${n} von ${members.size} Mitgliedern ergänzt`);
@@ -180,8 +171,6 @@ client.on(Events.GuildMemberAdd, async (m) => { if (await giveRoles(m)) log(`[ro
 /* ---------- /live: jetzt on air, Sendung vorbei, Sendung planen – alles im On-Air-Kanal ---------- */
 const LIVE_COOLDOWN_MS = 30 * 60 * 1000;
 const lastLive = new Map();
-/** Wie md, und dazu keine Erwähnungen aus dem Text der Moderatoren. */
-const plain = (t) => md(t).replace(/[<@:]/g, "\\$&");
 
 // Thema: Vorschläge zum Aufklappen (Autovervollständigung), eigener Text geht trotzdem.
 const TOPIC_OPTION = { type: 3, name: "thema", description: "Worum geht es? Vorschlag wählen oder selbst tippen", required: false, max_length: 150, autocomplete: true };
@@ -436,12 +425,7 @@ function liveCard(userId, topic, avatarUrl, song) {
   };
 }
 
-function mayGoLive(interaction) {
-  if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return true;
-  const roles = interaction.member?.roles;
-  const ids = Array.isArray(roles) ? roles : [...(roles?.cache?.keys() ?? [])];
-  return ids.some((r) => LIVE_ROLES.includes(r));
-}
+const mayGoLive = (interaction) => hatRolle(interaction, LIVE_ROLES);
 
 /** Vorschläge fürs Thema: was getippt ist zuerst, dann die passenden aus der Liste. */
 client.on(Events.InteractionCreate, async (interaction) => {
@@ -500,12 +484,7 @@ const ANNOUNCE_COMMAND = {
   ],
 };
 
-function mayAnnounce(interaction) {
-  if (interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) return true;
-  const roles = interaction.member?.roles;
-  const ids = Array.isArray(roles) ? roles : [...(roles?.cache?.keys() ?? [])];
-  return ids.some((r) => ANNOUNCE_ROLES.includes(r));
-}
+const mayAnnounce = (interaction) => hatRolle(interaction, ANNOUNCE_ROLES);
 
 /** Nur was in der Auswahl steht: niemand, @everyone oder eine der eingestellten Rollen. */
 function announcePing(value) {
@@ -653,7 +632,7 @@ async function reactToRecent() {
 client.once(Events.ClientReady, async (c) => {
   log(`VoltFM Zentrale online als ${c.user.tag}`);
   tick(); setInterval(tick, 30_000);
-  if (ROLES.length || Object.keys(USER_ROLES).length) { sweep(); setInterval(sweep, 6 * 60 * 60 * 1000); }
+  sweep(); setInterval(sweep, 6 * 60 * 60 * 1000);
   if (LIVE_CHANNEL) {
     // Legt /live an oder aktualisiert ihn; andere Befehle dieser App bleiben unberührt.
     try { await c.application.commands.create(LIVE_COMMAND, GUILD); log("[live] Befehl /live bereit"); }
@@ -664,9 +643,10 @@ client.once(Events.ClientReady, async (c) => {
     catch (e) { log("[ankündigung] Befehl nicht angelegt:", e.message); }
   }
   if (REACT_CHANNELS.length && REACT_EMOJIS.length) reactToRecent();
+  starten(async () => (await nowPlaying())?.listeners);
   if (NOW_CHANNEL) { await adoptNowMessage(); updateNowPlaying(); setInterval(updateNowPlaying, 15_000); }
 });
 
-process.on("SIGTERM", () => { client.destroy(); process.exit(0); });
+process.on("SIGTERM", () => { flush(); client.destroy(); process.exit(0); });
 process.on("unhandledRejection", (e) => log("unbehandelt:", e?.message ?? e));
 await client.login(TOKEN);
