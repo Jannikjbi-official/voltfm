@@ -58,8 +58,14 @@ services:
     build: ./discord-bot
     image: voltfm-zentrale
     restart: unless-stopped
+    # Einstellungen aus /einrichten, XP, Verwarnungen, Gewinnspiele
+    volumes:
+      - zentraledata:/data
     environment:
       DISCORD_BOT_TOKEN: ${DISCORD_BOT_TOKEN:-}
+      # Nur für die Twitch-Meldungen (dev.twitch.tv/console, kostenlos)
+      TWITCH_CLIENT_ID: ${TWITCH_CLIENT_ID:-}
+      TWITCH_CLIENT_SECRET: ${TWITCH_CLIENT_SECRET:-}
       GUILD_ID: "1549922141003190324"
       AUTOROLE_IDS: "1575651699534594122"
       # Dustin bekommt beim Beitritt 👑 Founder
@@ -92,3 +98,4 @@ networks:
 
 volumes:
   mongodata:
+  zentraledata:
