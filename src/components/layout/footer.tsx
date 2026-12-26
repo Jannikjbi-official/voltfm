@@ -107,6 +107,12 @@ export function Footer() {
             <Link href="/datenschutz" className="py-1 hover:text-foreground">
               Datenschutz
             </Link>
+            <span className="py-1">
+              Ein Projekt von{" "}
+              <a href="https://dev.jannikjbi.de/" target="_blank" rel="noopener noreferrer" className="font-medium text-foreground underline-offset-4 hover:underline">
+                Jannikjbi Studios
+              </a>
+            </span>
           </div>
 
           {/* Die Bilder liegen als Kopie unter public/credits: So laedt der
